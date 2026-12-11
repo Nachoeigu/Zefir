@@ -1,0 +1,12 @@
+{
+  "name": "Respiración consciente",
+  "short_name": "Respiración",
+  "description": "Guía simple de respiración consciente: técnicas, evidencia y un entrenador de voz. Todo queda en tu dispositivo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6ef",
+  "theme_color": "#16302a",
+  "orientation": "portrait",
+  "icons": []
+}
