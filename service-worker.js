@@ -1,8 +1,9 @@
-const CACHE_NAME = "zefir-respiracion-v1";
+const CACHE_NAME = "zefir-respiracion-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./app.js?v=6",
+  "./tts-config.js",
+  "./app.js?v=7",
   "./styles.css?v=6",
   "./manifest.json"
 ];

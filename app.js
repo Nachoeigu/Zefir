@@ -246,6 +246,10 @@ let vozAudio = null;
 let turnoVoz = 0;
 const cacheAudioVoz = new Map();
 
+function vozHabilitada() {
+  return window.ZEFIR_VOZ_SERVIDOR !== false;
+}
+
 const NOMBRES_VOZ = {
   "edge_elena": "Elena (Edge TTS)",
   "edge_tomas": "Tomás (Edge TTS)",
@@ -281,6 +285,7 @@ function textoDeFrase(fraseId) {
 }
 
 function urlAudioVoz(texto, genero) {
+  if (!vozHabilitada()) return Promise.reject(new Error("voz-off"));
   if (!texto) return Promise.reject(new Error("sin texto"));
   const clave = genero + "|" + texto;
   if (!cacheAudioVoz.has(clave)) {
@@ -309,6 +314,7 @@ function fraseDeFase(fase, ciclos) {
 }
 
 function precargarFrase(fase, ciclos) {
+  if (!vozHabilitada()) return;
   const f = estado.tec.fases[fase];
   if (!f || !f.fraseId) return;
   const texto = fraseDeFase(fase, ciclos);
@@ -329,6 +335,10 @@ function hablar(texto, forzar) {
   const check = document.getElementById("check-voz");
   if (!forzar && check && !check.checked) return;
   detenerVoz();
+  if (!vozHabilitada()) {
+    notaVoz("La voz guiada no está disponible en la versión publicada; seguimos con el círculo y el sonido ambiente.");
+    return;
+  }
   const miTurno = turnoVoz;
   let yaAviso = false;
   function notaVoz(texto) {
@@ -1092,6 +1102,11 @@ function initEntrenador() {
   if (els.selTecnica && estado.tec && estado.tec.fases.length > 1) {
     precargarFrase(0, 0);
     precargarFrase(1, 0);
+  }
+
+  const notaInicial = document.getElementById("nota-voz");
+  if (notaInicial && !vozHabilitada()) {
+    notaInicial.textContent = "La voz guiada no está disponible en la versión publicada; sí al correrlo local con server.py.";
   }
 
   els.faseTexto.textContent = "Listo";

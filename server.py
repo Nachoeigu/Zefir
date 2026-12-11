@@ -230,6 +230,16 @@ class Manejador(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/tts-config.js":
+            # Con servidor local sí hay voz; sobrescribe el archivo estático.
+            cuerpo = b"window.ZEFIR_VOZ_SERVIDOR = true;\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(cuerpo)))
+            self.end_headers()
+            self.wfile.write(cuerpo)
+            return
         if parsed.path == "/api/tts":
             qs = parse_qs(parsed.query)
             texto = (qs.get("text") or [""])[0]
