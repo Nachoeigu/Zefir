@@ -1,17 +1,30 @@
-const CACHE_NAME = "zefir-respiracion-v2";
+const CACHE_NAME = "zefir-v10";
+
+const VOCES = ["elena", "tomas"];
+const CLIPS = [
+  "inhala.mp3", "un_poco_mas.mp3", "sostene.mp3", "exhala.mp3",
+  "cambia.mp3", "normal.mp3", "fin.mp3", "muestra.mp3"
+];
+const AUDIO = [];
+VOCES.forEach(function (voz) {
+  CLIPS.forEach(function (clip) { AUDIO.push("./assets/audio/voices/" + voz + "/" + clip); });
+});
+
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./tts-config.js",
-  "./app.js?v=7",
-  "./styles.css?v=6",
+  "./styles.css?v=14",
+  "./app.js?v=12",
   "./manifest.json"
 ];
+const PRECACHE = APP_SHELL.concat(AUDIO);
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(APP_SHELL);
+      return Promise.all(PRECACHE.map(function (url) {
+        return cache.add(url).catch(function () {});
+      }));
     })
   );
   self.skipWaiting();
@@ -20,17 +33,15 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-    }).then(function () {
-      return self.clients.claim();
-    })
+      return Promise.all(keys.filter(function (k) { return k !== CACHE_NAME; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
 
-  /* Navegación: red primero y caché como respaldo offline. */
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request).catch(function () {
@@ -42,10 +53,18 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Resto de los recursos del shell: caché primero, red como respaldo. */
+  if (url.origin !== location.origin) return;
+
   event.respondWith(
     caches.match(event.request).then(function (cacheado) {
-      return cacheado || fetch(event.request);
+      if (cacheado) return cacheado;
+      return fetch(event.request).then(function (respuesta) {
+        if (respuesta && respuesta.ok) {
+          const copia = respuesta.clone();
+          caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copia); });
+        }
+        return respuesta;
+      });
     })
   );
 });

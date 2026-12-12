@@ -1,7 +1,7 @@
 {
-  "name": "Respiración consciente",
-  "short_name": "Respiración",
-  "description": "Guía simple de respiración consciente: técnicas, evidencia y un entrenador de voz. Todo queda en tu dispositivo.",
+  "name": "Zefir · Respiración suave",
+  "short_name": "Zefir",
+  "description": "Quince prácticas suaves de respiración para calmar el cuerpo, ordenar la cabeza y descansar mejor. Sin forzar y sin promesas médicas.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

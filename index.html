@@ -2,48 +2,53 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Guía simple de respiración consciente: técnicas, evidencia y un entrenador de voz.">
-  <title>Respiración consciente — guía simple</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Zefir: guías breves de respiración suave para calmar el cuerpo, ordenar la cabeza y descansar mejor. Sin forzar y sin promesas médicas.">
+  <meta name="theme-color" content="#16302a">
+  <title>Zefir · Respiración suave</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=14">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <header class="topbar">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#inicio" aria-label="Respiración consciente, inicio">
+      <a class="brand" href="#inicio" aria-label="Zefir, inicio">
         <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
-        <span class="brand-name">respiración <em>consciente</em></span>
+        <span class="brand-name">zefir <em>respiración</em></span>
       </a>
       <nav aria-label="Navegación principal">
         <ul>
-          <li><a href="#practicar">Practicar</a></li>
-          <li><a href="#tecnicas">Técnicas</a></li>
-          <li><a href="#guias">Guía</a></li>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#biblioteca">Biblioteca</a></li>
+          <li><a href="#entrenador">Entrenador</a></li>
+          <li><a href="#seguridad">Seguridad</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
+    <!-- ============ HERO ============ -->
     <section id="inicio" class="hero">
       <div class="hero-inner">
         <div class="hero-copy">
           <p class="eyebrow">Guía · Práctica diaria · Calma</p>
-          <h1>Respirar más lento <em>puede ayudarte a bajar un cambio</em></h1>
-          <p class="lede">Respiración lenta guiada: elegí una técnica según lo que necesitás y practicá con el círculo.</p>
+          <h1>Respirá más lento <em>y bajá un cambio</em></h1>
+          <p class="lede">Quince prácticas suaves para calmar el cuerpo, ordenar la cabeza y descansar mejor. Sin forzar y sin promesas médicas.</p>
           <div class="hero-cta">
-            <a class="boton principal" href="#practicar">Empezar a practicar <span aria-hidden="true">→</span></a>
-            <a class="boton ghost" href="#tecnicas">Ver técnicas</a>
+            <button class="boton principal" type="button" data-practicar="suspiro">Empezar a practicar <span aria-hidden="true">→</span></button>
+            <a class="boton ghost" href="#biblioteca">Ver biblioteca</a>
           </div>
           <ul class="hero-stats">
-            <li><strong>3–5 min</strong><span>para empezar</span></li>
-            <li><strong>6 técnicas</strong><span>guiadas paso a paso</span></li>
-            <li><strong>Seguimiento</strong><span>solo en tu dispositivo</span></li>
+            <li><strong>15</strong><span>prácticas curadas</span></li>
+            <li><strong>3–10 min</strong><span>por sesión</span></li>
+            <li><strong>Privado</strong><span>todo en tu dispositivo</span></li>
           </ul>
         </div>
         <div class="hero-visual" aria-hidden="true">
@@ -57,173 +62,297 @@
       </div>
     </section>
 
-    <section id="practicar" class="practicar">
+    <!-- ============ BIBLIOTECA ============ -->
+    <section id="biblioteca" class="biblioteca">
+      <div class="sec-head">
+        <p class="eyebrow">01 — Biblioteca de prácticas</p>
+        <h2>Elegí qué <em>necesitás ahora</em></h2>
+        <p>Un atajo o una tarjeta: cada práctica abre con su ritmo, su duración y una guía clara.</p>
+      </div>
+
+      <div class="atajos">
+        <p class="atajos-titulo">¿Qué necesitás ahora?</p>
+        <div class="atajos-chips" id="atajos-chips"></div>
+      </div>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="Filtrar prácticas"></div>
+
+      <div class="carrusel">
+        <button id="carrusel-prev" class="carrusel-flecha prev" type="button" aria-label="Prácticas anteriores" disabled>←</button>
+        <div id="carrusel-track" class="carrusel-track" tabindex="0" aria-label="Tarjetas de prácticas"></div>
+        <button id="carrusel-next" class="carrusel-flecha next" type="button" aria-label="Prácticas siguientes">→</button>
+      </div>
+      <div class="carrusel-dots" id="carrusel-dots" aria-label="Indicadores del carrusel"></div>
+    </section>
+
+    <!-- ============ PILARES ============ -->
+    <section id="pilares" class="pilares">
       <div class="sec-head center">
-        <p class="eyebrow">01 — Objetivo</p>
-        <h2>Elegí tu <em>objetivo</em></h2>
-        <p>¿Para qué querés respirar hoy? Elegí un objetivo y ajustá la práctica antes de empezar.</p>
+        <p class="eyebrow">02 — Cómo funciona</p>
+        <h2>Cuatro pilares <em>de la respiración suave</em></h2>
       </div>
-      <div id="objetivos-lista" class="grid tarjetas"></div>
+      <div class="pilares-grid">
+        <article class="pilar">
+          <span class="pilar-num">01</span>
+          <h3>Siempre por la nariz</h3>
+          <p>Filtra, entibia y libera óxido nítrico, lo que mejora el uso del oxígeno.</p>
+        </article>
+        <article class="pilar">
+          <span class="pilar-num">02</span>
+          <h3>Suave y menos volumen</h3>
+          <p>Inhalar de más baja el CO₂ y dificulta oxigenar tejidos; menos aire calma más.</p>
+        </article>
+        <article class="pilar">
+          <span class="pilar-num">03</span>
+          <h3>Exhalá largo y diafragmático</h3>
+          <p>Soltar el aire sin apuro estimula el nervio vago y moviliza el diafragma.</p>
+        </article>
+        <article class="pilar">
+          <span class="pilar-num">04</span>
+          <h3>Cero competencia</h3>
+          <p>Ante falta de aire, mareo u hormigueo, acortá los tiempos o frená.</p>
+        </article>
+      </div>
     </section>
 
+    <!-- ============ ENTRENADOR ============ -->
     <section id="entrenador" class="entrenador">
-      <div class="sec-head center" style="margin-bottom: 10px;">
-        <p class="eyebrow">02 — Práctica</p>
-        <h2>Entrenador de <em>respiración</em></h2>
+      <div class="sec-head center">
+        <p class="eyebrow">03 — Entrenador</p>
+        <h2>Tu práctica, <em>a tu ritmo</em></h2>
+        <p>Elegí la técnica y empezá en un toque. Siempre sin forzar.</p>
       </div>
 
-      <!-- Antes / Después -->
-      <div id="check-before" class="check-panel">
-        <h3>Antes de empezar</h3>
-        <p>¿Cómo te sentís ahora?</p>
-        <p class="check-sub">0 = muy agitado&nbsp;&nbsp;·&nbsp;&nbsp;10 = muy tranquilo</p>
-        <div class="rating" id="rating-before" role="radiogroup" aria-label="Cómo te sentís antes"></div>
-        <button id="btn-empezar-sesion" class="boton principal lg" type="button">Empezar práctica</button>
-      </div>
+      <div class="setup-card">
+        <div class="campo campo-tecnica">
+          <span class="campo-label">Técnica</span>
+          <button id="btn-tecnica" class="selector-tecnica" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lista-tecnica">
+            <span class="selector-texto">
+              <span id="tecnica-actual-nombre">Suspiro de alivio</span>
+              <span id="tecnica-actual-cat" class="selector-sub">Calma y sueño</span>
+            </span>
+            <span class="selector-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="lista-tecnica" class="lista-tecnica hidden" role="listbox" aria-label="Elegir técnica"></div>
+        </div>
 
-      <!-- Setup (colapsable durante la sesión) -->
-      <div id="setup-panel" class="setup-panel">
-        <div class="field grow">
-          <label for="select-tecnica">Técnica</label>
-          <select id="select-tecnica"></select>
+        <div id="campo-variante" class="campo hidden">
+          <span class="campo-label">Variante de ritmo</span>
+          <div id="pills-variante" class="pills" role="group" aria-label="Variante de ritmo"></div>
         </div>
-        <div class="field">
-          <label for="select-duracion">Duración</label>
-          <select id="select-duracion"></select>
+
+        <div class="campo">
+          <span class="campo-label">Duración</span>
+          <div id="pills-duracion" class="pills" role="group" aria-label="Duración"></div>
         </div>
-        <div class="field">
-          <label for="select-postura">Postura</label>
-          <select id="select-postura"></select>
-        </div>
-        <div class="voz-row">
-          <label class="check" for="check-voz"><input type="checkbox" id="check-voz" checked><span class="switch" aria-hidden="true"></span>Voz</label>
-          <label class="check" for="check-ambiente"><input type="checkbox" id="check-ambiente" checked><span class="switch" aria-hidden="true"></span>Sonido ambiente</label>
-          <select id="select-voz" aria-label="Tipo de voz">
-            <option value="edge_elena" selected>Mujer · Elena (Edge, Argentina)</option>
-            <option value="edge_tomas">Hombre · Tomás (Edge, Argentina)</option>
-            <option value="edge_elvira">Mujer · Elvira (Edge, España)</option>
-            <option value="edge_alvaro">Hombre · Álvaro (Edge, España)</option>
-          </select>
-          <div class="vol-group">
-            <label>Voz <output id="out-voz">70%</output></label>
-            <input type="range" id="vol-voz" min="0" max="100" value="70">
+
+        <p class="postura-linea" id="postura-linea">Columna erguida, hombros sueltos, labios cerrados y lengua suave en el paladar.</p>
+
+        <button id="btn-iniciar" class="boton principal lg" type="button">Iniciar práctica</button>
+        <p class="micro-aviso">Práctica suave de bienestar · No reemplaza atención médica · Frená si sentís mareo.</p>
+
+        <details class="personalizar" id="personalizar">
+          <summary>Personalizar sesión</summary>
+          <div class="personalizar-grid">
+            <div class="personalizar-bloque">
+              <span class="campo-label">Postura</span>
+              <div id="pills-postura" class="pills" role="group" aria-label="Postura"></div>
+            </div>
+
+            <div class="personalizar-bloque audio-bloque">
+              <div class="audio-fila">
+                <label class="check" for="check-voz"><input type="checkbox" id="check-voz" checked><span class="switch" aria-hidden="true"></span>Voz guiada</label>
+                <div class="audio-controles">
+                  <select id="select-voz" aria-label="Voz guiada">
+                    <option value="elena">Elena (Argentina)</option>
+                    <option value="tomas">Tomás (Argentina)</option>
+                  </select>
+                  <label class="vol-inline">Vol <input type="range" id="vol-voz" min="0" max="100" value="70" aria-label="Volumen de la voz"></label>
+                  <button id="btn-probar-voz" class="boton ghost-sm" type="button">Probar</button>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="check" for="check-tonos"><input type="checkbox" id="check-tonos"><span class="switch" aria-hidden="true"></span>Tonos suaves</label>
+                <span class="audio-hint">Campanas para inhalar, sostener y exhalar. Sin voz.</span>
+              </div>
+
+              <div class="audio-fila">
+                <label class="check" for="check-ambiente"><input type="checkbox" id="check-ambiente" checked><span class="switch" aria-hidden="true"></span>Sonido ambiente</label>
+                <label class="vol-inline">Vol <input type="range" id="vol-ambiente" min="0" max="100" value="50" aria-label="Volumen del ambiente"></label>
+              </div>
+            </div>
+
+            <div class="personalizar-bloque opciones-bloque">
+              <label class="check" for="check-nariz"><input type="checkbox" id="check-nariz"><span class="switch" aria-hidden="true"></span>Exhalar por la nariz</label>
+              <label class="check" for="check-ojos"><input type="checkbox" id="check-ojos"><span class="switch" aria-hidden="true"></span>Ojos cerrados (pantalla más oscura)</label>
+            </div>
           </div>
-          <div class="vol-group">
-            <label>Ambiente <output id="out-ambiente">50%</output></label>
-            <input type="range" id="vol-ambiente" min="0" max="100" value="50">
-          </div>
-          <button id="btn-probar-voz" class="boton ghost-sm" type="button">Probar voz</button>
-        </div>
-        <label class="check nariz" for="check-nariz"><input type="checkbox" id="check-nariz"><span class="switch" aria-hidden="true"></span>Exhalar por la nariz</label>
-        <label class="check ojos" for="check-ojos"><input type="checkbox" id="check-ojos"><span class="switch" aria-hidden="true"></span>Ojos cerrados (pantalla más oscura)</label>
-        <p id="nota-voz" class="nota-voz"></p>
-        <div class="acciones">
-          <button id="btn-iniciar" class="boton principal lg" type="button">Iniciar práctica</button>
-          <button id="btn-detener-setup" class="boton ghost-dark lg" type="button" style="display:none;">Detener</button>
-        </div>
+        </details>
       </div>
-
-      <!-- Sesión (overlay inmersivo) -->
-      <div id="sesion" class="sesion hidden">
-        <div class="sesion-header">
-          <p id="sesion-objetivo" class="sesion-objetivo"></p>
-          <button id="btn-pausar" class="boton principal lg" type="button">Pausar</button>
-        </div>
-        <div id="circulo-wrap">
-          <div class="circulo-etapa"><div id="circulo"></div></div>
-          <div class="circulo-texto">
-            <p id="fase-texto" aria-live="polite"></p>
-            <p id="fase-segundos"></p>
-          </div>
-        </div>
-        <div class="sesion-linea">
-          <p id="contador-ciclos">Ciclos: 0</p>
-          <p id="tiempo-total">Tiempo: 00:00</p>
-          <p id="duracion-restante">Restante: --:--</p>
-        </div>
-        <p id="fase-aviso" class="fase-aviso"></p>
-        <div class="acciones" style="justify-content:center; margin-top:14px;">
-          <button id="btn-detener" class="boton ghost-dark lg" type="button">Detener</button>
-        </div>
-      </div>
-
-      <!-- Después -->
-      <div id="check-after" class="check-panel hidden">
-        <h3>Sesión terminada</h3>
-        <p>¿Cómo te sentís ahora?</p>
-        <p class="check-sub">0 = muy agitado&nbsp;&nbsp;·&nbsp;&nbsp;10 = muy tranquilo</p>
-        <div class="rating" id="rating-after" role="radiogroup" aria-label="Cómo te sentís después"></div>
-        <p id="nota-sesion" class="nota-sesion"></p>
-        <button id="btn-cerrar-sesion" class="boton principal lg" type="button">Cerrar</button>
-      </div>
-
-      <p class="trainer-hint">Sin forzar: si sentís mareo o malestar, frená y respirá normal.</p>
     </section>
 
-    <section id="tecnicas">
+    <!-- ============ SEGURIDAD ============ -->
+    <section id="seguridad" class="seguridad">
       <div class="sec-head">
-        <p class="eyebrow">03 — Técnicas</p>
-        <h2>Elegí tu <em>momento</em> de respiro</h2>
-        <p>Tocá <strong>Practicar esta</strong> para abrirla en el entrenador.</p>
+        <p class="eyebrow">04 — Seguridad y aviso legal</p>
+        <h2>Práctica suave, <em>con cuidado</em></h2>
+        <p>Zefir acompaña hábitos de bienestar. Antes de empezar, leé estos puntos.</p>
       </div>
-      <div id="tecnicas-lista" class="grid tarjetas"></div>
+
+      <div class="legal">
+        <div class="legal-card">
+          <h3>Alcance educativo y de bienestar</h3>
+          <p>Esta plataforma brinda guías generales de respiración suave con fines informativos y de relajación. No constituye asesoramiento médico, diagnóstico, prescripción ni tratamiento clínico o psicológico, ni reemplaza la consulta con profesionales de la salud.</p>
+        </div>
+        <div class="legal-card">
+          <h3>Contraindicaciones médicas</h3>
+          <p>Consultá con un médico antes de practicar si cursás un embarazo o tenés antecedentes cardiovasculares, hipertensión no controlada, asma descompensada, EPOC, epilepsia, desmayos previos o trastornos de pánico severos. En esos casos, evitá especialmente las prácticas con pausas o retenciones de aire.</p>
+        </div>
+        <div class="legal-card">
+          <h3>Entorno seguro</h3>
+          <p>No practiques mientras conducís, operás maquinaria, estás en el agua o en cualquier situación donde un mareo pueda generar un riesgo físico. Practicá sentado o acostado, en un lugar seguro.</p>
+        </div>
+        <div class="legal-card">
+          <h3>Detención inmediata</h3>
+          <p>Ante mareos, vértigo, hormigueos, opresión o sensación de falta de aire, frená de inmediato y retomá tu respiración habitual.</p>
+        </div>
+        <div class="legal-card ancha">
+          <h3>Uso voluntario, responsabilidad y privacidad</h3>
+          <p>El uso es voluntario y corre por cuenta de cada persona. El sitio y su autor no asumen responsabilidad por daños derivados de un uso inadecuado o sin autorización médica cuando existan condiciones preexistentes. No se recopilan ni envían datos personales ni de salud: las preferencias se guardan solo en el dispositivo.</p>
+        </div>
+      </div>
+
+      <div class="crisis">
+        <h3>Si estás en crisis, pedí ayuda</h3>
+        <div class="crisis-grid">
+          <div class="crisis-card">
+            <span class="crisis-tipo">Salud mental · Nacional</span>
+            <a href="tel:08009990091"><strong>0800-999-0091</strong></a>
+            <span class="crisis-detalle">Línea gratuita, 24 horas</span>
+          </div>
+          <div class="crisis-card">
+            <span class="crisis-tipo">Asistencia al suicida</span>
+            <a href="tel:135"><strong>135</strong></a>
+            <span class="crisis-detalle">CABA y GBA</span>
+            <a class="crisis-detalle crisis-tel-sec" href="tel:08003451435">0800-345-1435 · todo el país</a>
+          </div>
+          <div class="crisis-card">
+            <span class="crisis-tipo">Emergencias inmediatas</span>
+            <a href="tel:911"><strong>911</strong></a>
+            <a class="crisis-detalle crisis-tel-sec" href="tel:107">SAME · 107</a>
+          </div>
+        </div>
+        <p class="crisis-nota">Si pensás en lastimarte, contactá a un profesional de inmediato. No estás solo.</p>
+      </div>
     </section>
-
-    <section id="guias">
-      <div class="sec-head">
-        <p class="eyebrow">04 — Guía de uso</p>
-        <h2>Antes, durante y <em>después</em> de practicar</h2>
-      </div>
-      <div class="grid tarjetas">
-        <div class="tarjeta">
-          <h3>Antes de la primera sesión</h3>
-          <ul>
-            <li>Empezá con 3 a 5 minutos, acostado o sentado cómodo.</li>
-            <li>Esta guía es informativa y no reemplaza a un profesional de la salud.</li>
-          </ul>
-        </div>
-        <div class="tarjeta">
-          <h3>Durante la práctica</h3>
-          <ul>
-            <li>Seguí el círculo: crece cuando inhalás, baja cuando exhalás.</li>
-            <li>Si sentís mareo o malestar, frená y respirá normal.</li>
-          </ul>
-        </div>
-        <div class="tarjeta">
-          <h3>Después de la práctica</h3>
-          <ul>
-            <li>Dejá la respiración libre y notá cómo estás, sin juzgarlo.</li>
-            <li>Tu registro queda solo en tu dispositivo: no guardamos datos.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="sec-head" style="margin-top:34px;">
-        <p class="eyebrow">05 — Seguridad</p>
-        <h2>Precauciones y <em>cuándo consultar</em></h2>
-      </div>
-      <div class="aviso">
-        <strong>Respirá lento y sin retención.</strong>
-        Si aparece mareo, hormigueo o malestar, frená y respirá normal. Con asma, embarazo o una condición cardíaca o respiratoria, consultá con tu médico antes de practicar.
-      </div>
-      <div class="aviso" style="margin-top:14px; background:#f4f6f8; border-color: rgba(28,46,40,0.15); color:#2c3e50;">
-        <strong>Si estás en crisis:</strong> en Argentina podés llamar al <strong>137</strong> (salud mental, gratuita) o al <strong>911</strong>. Si pensás en lastimarte, contactá a un profesional de inmediato.
-      </div>
-    </section>
-
   </main>
 
   <footer>
-    <p>Respirá. Guía informativa: no reemplaza a un profesional de la salud.</p>
-    <p style="margin-top:10px; font-size:0.85rem; opacity:0.8;">Todo tu seguimiento queda solo en tu dispositivo; no guardamos datos.</p>
+    <p>Zefir · Práctica suave de bienestar. No reemplaza atención médica.</p>
+    <p class="footer-sub">Sin cuentas y sin datos: todo queda en tu dispositivo.</p>
   </footer>
+
+  <!-- ============ MODAL "CÓMO SE HACE" ============ -->
+  <div id="modal-tecnica" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" aria-hidden="true">
+    <div class="modal-backdrop" data-cerrar-modal></div>
+    <div class="modal-card">
+      <button class="modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
+      <p class="modal-tag" id="modal-tag"></p>
+      <h3 id="modal-titulo"></h3>
+      <p class="modal-resumen" id="modal-resumen"></p>
+      <h4>Cómo se hace</h4>
+      <ol id="modal-pasos"></ol>
+      <h4>Por qué funciona, en simple</h4>
+      <p id="modal-fundamento"></p>
+      <h4>Precauciones</h4>
+      <p id="modal-precauciones"></p>
+      <button class="boton principal" type="button" id="modal-practicar">Practicar ahora</button>
+    </div>
+  </div>
+
+  <!-- ============ SESIÓN (FOCUS MODE) ============ -->
+  <div id="sesion" class="sesion hidden" role="dialog" aria-modal="true" aria-label="Sesión de respiración">
+    <div class="sesion-top">
+      <div class="sesion-titulo">
+        <p class="sesion-eyebrow" id="sesion-categoria">Calma y sueño</p>
+        <h2 id="sesion-tecnica">Suspiro de alivio</h2>
+      </div>
+      <div class="sesion-acciones">
+        <button id="btn-pausar" class="boton ghost-claro" type="button">Pausar</button>
+        <button id="btn-detener" class="boton ghost-claro" type="button">Detener</button>
+      </div>
+    </div>
+
+    <div class="sesion-progreso" aria-hidden="true"><span id="progreso-barra"></span></div>
+
+    <div class="sesion-stage">
+      <div id="circulo-wrap" class="circulo-wrap">
+        <div id="circulo" class="circulo"></div>
+        <div class="circulo-centro">
+          <p id="fase-texto">Inhalá</p>
+          <p id="fase-segundos">4 s</p>
+        </div>
+      </div>
+
+      <div id="guia-nasal" class="guia-nasal hidden">
+        <div class="nariz">
+          <div class="fosa izq"><span>Izquierda</span></div>
+          <div class="fosa der"><span>Derecha</span></div>
+        </div>
+        <p id="manual-nasal">Inhalá por la izquierda, tapando la derecha</p>
+        <p id="fosa-segundos" class="fosa-segundos">4 s</p>
+      </div>
+
+      <div id="guia-pasos" class="guia-pasos hidden">
+        <p class="paso-ronda" id="paso-ronda">Ronda 1 de 6</p>
+        <p class="paso-texto" id="paso-texto">Exhalá suave por la nariz</p>
+        <p class="paso-segundos" id="paso-segundos">5 s</p>
+        <button class="boton ghost-claro" type="button" id="btn-siguiente-paso">Siguiente paso</button>
+      </div>
+
+      <div id="cronometro" class="cronometro hidden">
+        <p class="crono-titulo">Tolerancia al CO₂</p>
+        <p class="crono-tiempo" id="crono-tiempo">0,0 s</p>
+        <p class="crono-instruccion">Exhalá suave y esperá la primera gana natural de respirar. Nada de aguantar al límite.</p>
+        <div class="crono-acciones">
+          <button class="boton principal" type="button" id="btn-marcar">Marcar</button>
+          <button class="boton ghost-claro" type="button" id="btn-reiniciar-crono">Reiniciar</button>
+        </div>
+        <p class="crono-resultado hidden" id="crono-resultado"></p>
+      </div>
+    </div>
+
+    <p id="fase-detalle" class="fase-detalle"></p>
+
+    <div class="sesion-counters">
+      <p id="contador-ciclos">Ciclos: 0</p>
+      <p id="tiempo-total">Tiempo: 00:00</p>
+      <p id="duracion-restante">Restante: --:--</p>
+    </div>
+    <p id="sesion-nota" class="sesion-nota">Si sentís mareo o falta de aire, frená y respirá normal.</p>
+
+    <div id="resumen" class="resumen hidden">
+      <p class="resumen-eyebrow" id="resumen-eyebrow">Sesión completa</p>
+      <p class="resumen-datos" id="resumen-datos">5 min · 12 ciclos</p>
+      <p class="resumen-nota">Tomate un momento antes de seguir. Lo que registres queda solo en tu dispositivo.</p>
+      <div class="resumen-acciones">
+        <button class="boton principal" type="button" id="btn-repetir">Repetir</button>
+        <button class="boton ghost-claro" type="button" id="btn-elegir-otra">Elegir otra</button>
+        <button class="boton ghost-claro" type="button" id="btn-cerrar-sesion">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("service-worker.js").catch(function () {});
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("service-worker.js").catch(function () {});
+      });
     }
   </script>
-  <script src="tts-config.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

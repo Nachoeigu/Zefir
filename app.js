@@ -1,378 +1,363 @@
-/* Contenido de las técnicas, los objetivos, el entrenador y la voz guiada. */
+"use strict";
 
-const TECNICAS = [
+/* ============================ Utilidades ============================ */
+const $ = function (id) { return document.getElementById(id); };
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fmtTiempo(totalSeg) {
+  const s = Math.max(0, Math.round(totalSeg));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+}
+function fmtSeg(seg) {
+  return Number.isInteger(seg) ? seg + " s" : String(seg).replace(".", ",") + " s";
+}
+function minTexto(ms) {
+  const min = Math.round(ms / 60000);
+  return min <= 0 ? "menos de 1 min" : min + " min";
+}
+
+/* ============================ Catálogo ============================ */
+const CATEGORIAS = {
+  calma: "Calma y sueño",
+  foco: "Foco y ritmo",
+  nasal: "Nasal y base",
+  medicion: "Medición y movimiento"
+};
+
+function p(etiqueta, seg, escala, audio, texto, extra) {
+  const fase = { etiqueta: etiqueta, seg: seg, escala: escala, audio: audio, texto: texto };
+  if (extra) Object.keys(extra).forEach(function (k) { fase[k] = extra[k]; });
+  return fase;
+}
+
+function fasesCaminando() {
+  const f = [];
+  function tramo(n) {
+    const plural = n > 1 ? "s" : "";
+    f.push(p("Inhalá " + n + " paso" + plural, n, 1, "inhala", "Inhalá mientras das " + n + " paso" + plural));
+    f.push(p("Exhalá " + n + " paso" + plural, n, 0.5, "exhala", "Exhalá mientras das " + n + " paso" + plural));
+  }
+  for (let n = 1; n <= 10; n++) tramo(n);
+  for (let n = 9; n >= 1; n--) tramo(n);
+  return f;
+}
+
+const PRACTICAS = [
   {
-    id: "lenta-guiada",
-    nombre: "Respiración lenta guiada",
-    paraQue: "Bajar el estrés y la ansiedad con el tiempo, practicando con regularidad.",
-    ritmo: "Inhalá 5 segundos y exhalá 5 segundos (unos 6 respiraciones por minuto), o 4/6 si te resulta más cómodo.",
-    duracion: "5 a 10 minutos al día, al menos 4 semanas.",
-    pasos: [
-      "Sentate con la espalda apoyada o acostate cómodo.",
-      "Inhalá lento por la nariz contando hasta 5, sin subir el pecho.",
-      "Exhalá lento por la boca (o la nariz) contando hasta 5.",
-      "Mantené el ritmo parejo, sin cortar el aire ni retenerlo."
-    ],
-    precauciones: "Si sentís mareo, hormigueo o malestar, frená y respirá normal. No reemplaza un tratamiento médico.",
-    apertura: "Ritmo parejo: cinco para adentro, cinco para afuera. Es el ritmo más estudiado en respiración lenta.",
-    cierre: "Listo. Dejá la respiración libre… notá cómo estás ahora, sin juzgarlo. Abrí los ojos cuando quieras.",
-    recordatorio: "Como una ola: sube, baja, sin frenar.",
+    id: "suspiro", nombre: "Suspiro de alivio", categoria: "calma",
+    resumen: "Doble inhalación y exhalación larga para descargar tensión en minutos.",
+    ritmo: "2 s + 1 s / 6 s · 2–3 min", duracionDefault: 3,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: false,
     fases: [
-      { texto: "Inhalá por la nariz", seg: 5, escala: 1, etiqueta: "Inhalá", fraseId: "lenta-inhalar" },
-      { texto: "Exhalá por la boca", seg: 5, escala: 0.5, etiqueta: "Exhalá", fraseId: "lenta-exhalar" }
-    ]
+      p("Inhalá", 2, 0.8, "inhala", "Inhalá por la nariz, sin llenarte de más"),
+      p("Un poco más", 1, 0.92, "un_poco_mas", "Sumá un sorbito sin soltar el aire"),
+      p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la boca, aflojando los hombros")
+    ],
+    pasos: [
+      "Inhalá suave por la nariz.",
+      "Sin soltar todo el aire, sumá un sorbito corto más.",
+      "Exhalá largo por la boca y aflojá los hombros.",
+      "Repetí tres o cuatro veces, sin forzar."
+    ],
+    fundamento: "El suspiro de dos tiempos es un reflejo natural del cuerpo: el aire extra abre los pulmones y la exhalación larga ayuda a descargar tensión.",
+    precauciones: "No retengas el aire. Si aparece mareo, frená y respirá normal."
   },
   {
-    id: "suspiro",
-    nombre: "Suspiro de alivio",
-    paraQue: "Un momento de mucha tensión, cuando necesitás una pausa corta. El suspiro cíclico es la técnica con mejor evidencia directa de esta guía para mejorar el ánimo en pocos minutos.",
-    ritmo: "Dos inhalaciones cortas por la nariz y una exhalación larga por la boca.",
-    duracion: "Unos 5 minutos, o 3 a 4 suspiros cuando lo necesites.",
-    pasos: [
-      "Inhalá lento por la nariz.",
-      "Sin soltar todo el aire, inhalá de nuevo un poco más.",
-      "Exhalá largo por la boca, aflojando los hombros.",
-      "Repetí 3 o 4 veces, sin forzar."
+    id: "resonante", nombre: "Respiración resonante", categoria: "calma",
+    resumen: "Ritmo parejo de 5,5 por minuto que equilibra pulso y respiración.",
+    ritmo: "5,5 s / 5,5 s · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 5.5, 1, "inhala", "Inhalá por la nariz, sin pausas"), p("Exhalá", 5.5, 0.5, "exhala", "Exhalá por la nariz, parejo")],
+    variantes: [
+      { id: "55", nombre: "5,5 s / 5,5 s", ritmo: "5,5 s / 5,5 s · 5 min", fases: [p("Inhalá", 5.5, 1, "inhala", "Inhalá por la nariz, sin pausas"), p("Exhalá", 5.5, 0.5, "exhala", "Exhalá por la nariz, parejo")] },
+      { id: "50", nombre: "5 s / 5 s", ritmo: "5 s / 5 s · 5 min", fases: [p("Inhalá", 5, 1, "inhala", "Inhalá por la nariz, sin pausas"), p("Exhalá", 5, 0.5, "exhala", "Exhalá por la nariz, parejo")] }
     ],
-    precauciones: "Sin retención forzada. Si hay mareo, frená.",
-    apertura: "Es un suspiro a propósito: aire por la nariz, un sorbito más, y salida larga por la boca.",
-    cierre: "Eso es todo. Lo podés repetir cuando lo necesites.",
-    recordatorio: "Con cada suspiro, soltá un poquito más.",
-    fases: [
-      { texto: "Inhalá por la nariz", seg: 2, escala: 0.8, etiqueta: "Inhalá", fraseId: "suspiro-inhalar" },
-      { texto: "Inhalá un poco más", seg: 1, escala: 0.9, etiqueta: "Un poco más", fraseId: "suspiro-mas" },
-      { texto: "Exhalá largo por la boca", seg: 6, escala: 0.5, etiqueta: "Exhalá", fraseId: "suspiro-exhalar" }
-    ]
+    pasos: [
+      "Sentate cómodo y dejá los hombros sueltos.",
+      "Inhalá por la nariz contando hasta 5,5 sin apurar.",
+      "Exhalá por la nariz el mismo tiempo, sin pausa entre fases.",
+      "Mantené el ritmo parejo; si te falta aire, pasá a 5 s / 5 s."
+    ],
+    fundamento: "A unas 5,5 respiraciones por minuto, el ritmo respiratorio se acopla con el cardiovascular y favorece el tono vagal.",
+    precauciones: "Sin retención. Si te cuesta sostener el ritmo, acortá los tiempos."
   },
   {
-    id: "para-dormir",
-    nombre: "Respiración para dormir",
-    paraQue: "Bajar la activación antes de dormir, cuando la cabeza no para. Exhalación larga, acostado, con la voz que se apaga al final.",
-    ritmo: "Inhalá 4 segundos, exhalá 8 segundos (unos 5 respiraciones por minuto).",
-    duracion: "5 a 10 minutos, acostado.",
+    id: "exhalacion", nombre: "Exhalación prolongada", categoria: "calma",
+    resumen: "Exhalar más de lo que inhalás para bajar la activación antes de dormir.",
+    ritmo: "4 s / 8 s · 5–10 min", duracionDefault: 5,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Exhalá", 8, 0.5, "exhala", "Exhalá largo por la nariz")],
+    variantes: [
+      { id: "48", nombre: "4 s / 8 s", ritmo: "4 s / 8 s · 5–10 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Exhalá", 8, 0.5, "exhala", "Exhalá largo por la nariz")] },
+      { id: "46", nombre: "4 s / 6 s", ritmo: "4 s / 6 s · 5–10 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Exhalá", 6, 0.5, "exhala", "Exhalá por la nariz, sin apuro")] },
+      { id: "26", nombre: "2 s / 6 s", ritmo: "2 s / 6 s · 5–10 min", fases: [p("Inhalá", 2, 1, "inhala", "Inhalá corto por la nariz"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz")] }
+    ],
     pasos: [
-      "Acostate boca arriba, con las rodillas flexionadas.",
-      "Aflojá la mandíbula, los hombros y las manos.",
-      "Inhalá lento por la nariz.",
-      "Exhalá más largo por la boca, como un suspiro suave."
+      "Acostate o sentate con comodidad.",
+      "Inhalá suave por la nariz, sin llenar de más.",
+      "Exhalá más largo, como si empañaras un vidrio.",
+      "Elegí el ritmo que te resulte cómodo: 4/6, 2/6 o 4/8."
     ],
-    precauciones: "Sin retención. Si aparece mareo, respirá normal.",
-    apertura: "Acostate cómodo. Aflojá la mandíbula… los hombros… las manos. No hay nada que lograr: solo dejar que el cuerpo baje.",
-    cierre: "Quedate así. Respirá a tu ritmo.",
-    recordatorio: "Si aparecen pensamientos, dejalos pasar y volvé a la exhalación.",
-    fases: [
-      { texto: "Inhalá por la nariz", seg: 4, escala: 1, etiqueta: "Inhalá", fraseId: "dormir-inhalar" },
-      { texto: "Exhalá largo, como un suspiro", seg: 8, escala: 0.5, etiqueta: "Exhalá", fraseId: "dormir-exhalar" }
-    ],
-    dormir: true
+    fundamento: "Una exhalación más larga que la inhalación activa la rama parasimpática y baja el ritmo cardíaco.",
+    precauciones: "Si la exhalación larga te genera ahogo, acortala. Sin retención."
   },
   {
-    id: "foco",
-    nombre: "Atención a la respiración",
-    paraQue: "Volver al presente cuando estás disperso o con muchas cosas en la cabeza. Usá la respiración como ancla.",
-    ritmo: "Inhalá 4 segundos, exhalá 4 segundos.",
-    duracion: "2 a 3 minutos.",
-    pasos: [
-      "Sentate derecho, con los pies apoyados.",
-      "Llevá la atención al aire que entra y sale.",
-      "Inhalá contando 4 y exhalá contando 4.",
-      "Si aparece un pensamiento, volvé al conteo sin retener el aire."
-    ],
-    precauciones: "Sin retención. Si te distrae el conteo, simplemente observá la respiración.",
-    apertura: "Sentate derecho. Vamos a usar la respiración como ancla: un lugar al que volver.",
-    cierre: "Antes de arrancar, elegí lo primero que vas a hacer.",
-    recordatorio: "Se fue la cabeza a otro lado… es normal, es parte del ejercicio. Volvé al aire.",
+    id: "478", nombre: "Respiración 4-7-8", categoria: "calma",
+    resumen: "Pausa breve y salida extendida para inducir calma profunda.",
+    ritmo: "4 / 7 / 8 s · 3–5 min", duracionDefault: 3,
+    tipo: "guiada", pausa: true, nivel: "intermedio", nasalPorDefecto: false,
     fases: [
-      { texto: "Inhalá contando hasta 4", seg: 4, escala: 1, etiqueta: "Inhalá", fraseId: "foco-inhalar" },
-      { texto: "Exhalá contando hasta 4", seg: 4, escala: 0.5, etiqueta: "Exhalá", fraseId: "foco-exhalar" }
-    ]
+      p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"),
+      p("Sostené", 7, 1, "sostene", "Sostené suave, sin apretar"),
+      p("Exhalá", 8, 0.5, "exhala", "Exhalá por la boca o la nariz")
+    ],
+    pasos: [
+      "Inhalá por la nariz contando hasta cuatro.",
+      "Sostené el aire suave, sin tensión, contando hasta siete.",
+      "Exhalá despacio contando hasta ocho.",
+      "Si la pausa te incomoda, pasá a la exhalación prolongada sin retención."
+    ],
+    fundamento: "La pausa breve y la exhalación extendida alargan la fase de calma del ciclo respiratorio.",
+    precauciones: "Con pausa de aire. Evitala en embarazo, hipertensión no controlada, cardiopatías o disnea. Si cuesta, usá 4/6 sin pausa."
   },
   {
-    id: "diafragmatica",
-    nombre: "Aprender respiración diafragmática",
-    paraQue: "Ejercicio de aprendizaje, no de ritmo. Una mano en el pecho, otra en la panza, para sentir el diafragma y diferenciarlo de la respiración alta.",
-    ritmo: "Sin ritmo fijo: respirá a tu aire, sintiendo el movimiento de la panza.",
-    duracion: "5 minutos, acostado.",
-    pasos: [
-      "Acostate boca arriba con las rodillas flexionadas.",
-      "Poné una mano en el pecho y otra en el abdomen.",
-      "Inhalá por la nariz: tiene que subir el abdomen mientras el pecho casi no se mueve.",
-      "Exhalá lento por la boca y sentí que baja el abdomen."
+    id: "cuadrada", nombre: "Respiración cuadrada", categoria: "foco",
+    resumen: "Cuatro tiempos parejos para ordenar la atención sin dormirte.",
+    ritmo: "4-4-4-4 · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
+    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 4, 0.5, "exhala", "Exhalá por la nariz"), p("Pausa", 4, 0.5, "sostene", "Quedate sin aire, sin forzar")],
+    variantes: [
+      { id: "4444", nombre: "4-4-4-4", ritmo: "4-4-4-4 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 4, 0.5, "exhala", "Exhalá por la nariz"), p("Pausa", 4, 0.5, "sostene", "Quedate sin aire, sin forzar")] },
+      { id: "4462", nombre: "4-4-6-2", ritmo: "4-4-6-2 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo, sin apuro"), p("Pausa", 2, 0.5, "sostene", "Pausa corta y cómoda")] }
     ],
-    precauciones: "Sin forzar. Si sentís mareo, frená y respirá normal.",
-    apertura: "Acomodate como puedas. Una mano en el pecho, otra en la panza. No hay forma de hacerlo mal.",
-    cierre: "Listo. Dejá la respiración libre… notá cómo estás ahora, sin juzgarlo. Abrí los ojos cuando quieras.",
-    recordatorio: "Fijate si los hombros subieron… dejalos caer.",
-    fases: [
-      { texto: "Inhalá por la nariz", seg: 5, escala: 1, etiqueta: "Inhalá", fraseId: "dia-inhalar" },
-      { texto: "Exhalá por la boca", seg: 6, escala: 0.5, etiqueta: "Exhalá", fraseId: "dia-exhalar" }
-    ]
+    pasos: [
+      "Inhalá en cuatro tiempos por la nariz.",
+      "Sostené cuatro tiempos, sin tensar el cuello.",
+      "Exhalá en cuatro tiempos.",
+      "Quedate sin aire otros cuatro, cómodo. Para cerrar el día probá 4-4-6-2."
+    ],
+    fundamento: "El ritmo simétrico da una referencia estable a la atención: contar ocupa la mente y el cuerpo baja revoluciones.",
+    precauciones: "Con pausa de aire. Evitá las pausas si estás embarazada o tenés hipertensión, cardiopatía o disnea."
   },
   {
-    id: "mapa",
-    nombre: "Mapa de tu respiración",
-    paraQue: "Conciencia de un minuto: qué se mueve más, el pecho o la panza. Reemplaza a la respiración alta/clavicular como ejercicio de reconocimiento, no como técnica para practicar.",
-    ritmo: "Sin ritmo: respirá como lo hacés ahora, sin cambiar nada.",
-    duracion: "Unos 60 segundos.",
-    pasos: [
-      "Sentate o acostate cómodo.",
-      "Una mano en el pecho, otra en la panza.",
-      "Respirá como lo hacés ahora, sin cambiar nada. ¿Cuál se mueve más?",
-      "Cualquier respuesta está bien: es solo información."
+    id: "calma-alerta", nombre: "Calma alerta", categoria: "foco",
+    resumen: "Pausas breves para bajar revoluciones sin perder claridad diurna.",
+    ritmo: "3-3-6-3 / 2-6-6 · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
+    fases: [p("Inhalá", 3, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 3, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz"), p("Pausa", 3, 0.5, "sostene", "Pausa cómoda, sin forzar")],
+    variantes: [
+      { id: "3363", nombre: "3-3-6-3", ritmo: "3-3-6-3 · 5 min", fases: [p("Inhalá", 3, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 3, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz"), p("Pausa", 3, 0.5, "sostene", "Pausa cómoda, sin forzar")] },
+      { id: "266", nombre: "2-6-6", ritmo: "2-6-6 · 5 min", fases: [p("Inhalá", 2, 1, "inhala", "Inhalá corto por la nariz"), p("Sostené", 6, 1, "sostene", "Sostené sin apretar"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz")] }
     ],
-    precauciones: "No hay forma de hacerlo mal. Es solo información.",
-    apertura: "Una mano en el pecho, otra en la panza. Respirá como lo hacés ahora, sin cambiar nada. ¿Cuál se mueve más?",
-    cierre: "Cualquier respuesta está bien: es solo información.",
-    recordatorio: "Ahora probá llevar un poco más de movimiento a la panza… despacio.",
+    pasos: [
+      "Inhalá por la nariz en tres tiempos.",
+      "Sostené otros tres, sin tensión.",
+      "Exhalá en seis tiempos y quedate sin aire tres más.",
+      "Para una versión más simple, probá 2-6-6."
+    ],
+    fundamento: "Pausas cortas y exhalaciones largas calman sin la somnolencia de las prácticas más lentas.",
+    precauciones: "Con pausa de aire. Si tenés alguna condición cardiorrespiratoria o estás embarazada, consultá antes."
+  },
+  {
+    id: "zumbido", nombre: "Zumbido nasal", categoria: "nasal",
+    resumen: "Exhalar tarareando con labios cerrados para despejar la cabeza.",
+    ritmo: "4 s / 6–8 s · 3–5 min", duracionDefault: 3,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Zumbá", 7, 0.5, "exhala", "Exhalá por la nariz tarareando suave: mmmm")],
+    pasos: [
+      "Inhalá por la nariz, sin llenarte.",
+      "Cerrá los labios y exhalá por la nariz haciendo un zumbido suave.",
+      "Sostené el zumbido mientras dure el aire, sin apretar.",
+      "Repetí durante unos minutos, con la mandíbula floja."
+    ],
+    fundamento: "El zumbido prolonga la exhalación y la vibración nasal estimula la nariz; suele ordenar la cabeza cuando hay pensamientos en bucle.",
+    precauciones: "Si te marea tararear, bajá el volumen y acortá la exhalación."
+  },
+  {
+    id: "diafragmatica", nombre: "Diafragmática ligera", categoria: "nasal",
+    resumen: "Respiración silenciosa hacia el abdomen para entrenar el diafragma.",
+    ritmo: "4 s / 6 s · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz; la panza sube"), p("Exhalá", 6, 0.5, "exhala", "Exhalá por la nariz; la panza baja")],
+    pasos: [
+      "Sentate o acostate y apoyá una mano en el abdomen.",
+      "Inhalá por la nariz sintiendo que la panza se infla.",
+      "Exhalá por la nariz sin empujar; el abdomen baja solo.",
+      "Mantené el aire silencioso y de poco volumen."
+    ],
+    fundamento: "Mover el diafragma en lugar del pecho hace la respiración más eficiente y suele sentirse más calmada.",
+    precauciones: "Sin forzar el abdomen. Si aparece mareo, volvé a tu respiración habitual."
+  },
+  {
+    id: "tres-fases", nombre: "Respiración en 3 fases", categoria: "nasal",
+    resumen: "Llenar y vaciar el torso en tres zonas, sin tirones.",
+    ritmo: "6 s / 6 s · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 6, 1, "inhala", "Inhalá por la nariz: abdomen, costillas y parte alta"), p("Exhalá", 6, 0.5, "exhala", "Exhalá por la nariz vaciando en orden inverso")],
+    pasos: [
+      "Inhalá llevando el aire primero al abdomen.",
+      "Seguí por las costillas y terminá en la parte alta del pecho.",
+      "Exhalá vaciando en orden inverso, sin tirones.",
+      "Buscá un movimiento continuo, como una ola."
+    ],
+    fundamento: "Coordinar las tres zonas aprovecha mejor la capacidad pulmonar sin necesidad de más volumen de aire.",
+    precauciones: "Si te cuesta, reducí la inhalación a cuatro tiempos."
+  },
+  {
+    id: "conteo", nombre: "Coordinación por conteo", categoria: "nasal",
+    resumen: "Inhalación corta y exhalación contada hasta vaciar con comodidad.",
+    ritmo: "3 s / 9 s · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 3, 1, "inhala", "Inhalá suave por la nariz"), p("Exhalá", 9, 0.5, "exhala", "Exhalá contando hasta vaciar, sin forzar")],
+    pasos: [
+      "Inhalá por la nariz en tres tiempos.",
+      "Exhalá lento contando en voz baja hasta que el aire se termine.",
+      "No apures el final: vaciá solo hasta donde sea cómodo.",
+      "Repetí manteniendo el mismo ritmo."
+    ],
+    fundamento: "Contar acompaña la exhalación y evita que el aire salga de golpe; el cuerpo entra en un ritmo estable.",
+    precauciones: "Si te falta el aire, acortá la exhalación. No retengas."
+  },
+  {
+    id: "atencion", nombre: "Atención consciente", categoria: "calma",
+    resumen: "Temporizador sereno para observar el aire o recorrer el cuerpo.",
+    ritmo: "Libre · 5–10 min", duracionDefault: 5,
+    tipo: "libre", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    pasos: [
+      "Sentate o acostate en un lugar tranquilo.",
+      "Respirá como quieras, sin imponer un ritmo.",
+      "Llevá la atención al aire o recorre las sensaciones del cuerpo.",
+      "Si te distraés, volvé sin juzgarte."
+    ],
+    fundamento: "Observar sin corregir entrena la atención y deja que el sistema nervioso se acomode por su cuenta.",
+    precauciones: "Si observar el cuerpo te incomoda, abrí los ojos y enfocate en el aire."
+  },
+  {
+    id: "alterna", nombre: "Respiración nasal alterna", categoria: "nasal",
+    resumen: "Alternar fosas nasales para equilibrar y enfocar la atención.",
+    ritmo: "4 s por fosa · 3–5 min", duracionDefault: 3,
+    tipo: "alterna", pausa: false, nivel: "suave", nasalPorDefecto: true,
     fases: [
-      { texto: "Observá tu respiración", seg: 30, escala: 1, etiqueta: "Observá", fraseId: "mapa-observar" }
-    ]
+      p("Inhalá izquierda", 4, 1, "inhala", "Inhalá por la fosa izquierda", { lado: "izq" }),
+      p("Sostené", 1, 1, "cambia", "Pausa breve y suave", { lado: null }),
+      p("Exhalá derecha", 4, 0.5, "exhala", "Exhalá por la fosa derecha", { lado: "der" }),
+      p("Inhalá derecha", 4, 1, "inhala", "Inhalá por la fosa derecha", { lado: "der" }),
+      p("Exhalá izquierda", 4, 0.5, "exhala", "Exhalá por la fosa izquierda", { lado: "izq" })
+    ],
+    pasos: [
+      "Tapá suavemente la fosa derecha e inhalá por la izquierda.",
+      "Soltá y tapá la izquierda: exhalá por la derecha.",
+      "Inhalá por la derecha y después exhalá por la izquierda.",
+      "Repetí el ciclo con la mano relajada, sin presionar la nariz."
+    ],
+    fundamento: "Alternar fosas cambia el flujo de aire entre lados y da un ancla concreta a la atención.",
+    precauciones: "Presioná apenas la nariz. Si tenés congestión fuerte, evitá tapar las fosas."
+  },
+  {
+    id: "descongestion", nombre: "Descongestionar la nariz", categoria: "nasal",
+    resumen: "Pasos breves y controlados para destapar la nariz sin forzar.",
+    ritmo: "Pasos guiados · 2–3 min", duracionDefault: 2,
+    tipo: "pasos", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
+    fases: [
+      p("Exhalá", 5, 0.5, null, "Exhalá suave por la nariz"),
+      p("Tapá y movete", 10, 1, null, "Tapá la nariz y mové la cabeza o caminá despacio hasta el primer deseo de aire"),
+      p("Inhalá", 5, 1, "normal", "Destapá e inhalá calmo por la nariz")
+    ],
+    pasos: [
+      "Exhalá suave por la nariz, sin vaciar del todo.",
+      "Tapá la nariz y mové la cabeza o caminá despacio solo hasta el primer deseo moderado de aire.",
+      "Destapá e inhalá calmo por la nariz.",
+      "Repetí entre cuatro y seis veces, sin buscar el límite."
+    ],
+    fundamento: "El movimiento suave y la respiración contenida por pocos segundos ayudan a destapar la nariz sin esfuerzo intenso.",
+    precauciones: "No lo hagas si tenés hipertensión, cardiopatía o estás embarazada. Nunca hasta el límite."
+  },
+  {
+    id: "pausa-control", nombre: "Pausa de control", categoria: "medicion",
+    resumen: "Medí tu tolerancia al CO₂ en reposo, sin competir.",
+    ritmo: "Cronómetro · 1 min", duracionDefault: 1,
+    tipo: "crono", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
+    pasos: [
+      "Sentate y respirá normal un momento.",
+      "Exhalá suave, sin vaciar del todo.",
+      "Contá los segundos hasta la primera gana natural de respirar.",
+      "Anotá el resultado para comparar semana a semana. No es apnea ni una prueba de resistencia."
+    ],
+    fundamento: "La pausa de control es una referencia personal de tolerancia al CO₂; sirve para ver progreso, no para competir.",
+    precauciones: "Nunca aguantes al límite. Si te marea o te da ansiedad, respirá normal y dejá la medición."
+  },
+  {
+    id: "movimiento", nombre: "En movimiento", categoria: "medicion",
+    resumen: "Caminar o abrir el pecho coordinando el aire con el cuerpo.",
+    ritmo: "Pasos / brazos · 5 min", duracionDefault: 5,
+    tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
+    fases: [p("Inhalá", 4, 1, "inhala", "Abrí brazos y pecho mientras inhalás"), p("Exhalá", 4, 0.5, "exhala", "Cerrá brazos y aflojá mientras exhalás")],
+    variantes: [
+      { id: "aire", nombre: "Abrir y cerrar", ritmo: "Brazos 4/4 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Abrí brazos y pecho mientras inhalás"), p("Exhalá", 4, 0.5, "exhala", "Cerrá brazos y aflojá mientras exhalás")] },
+      { id: "caminar", nombre: "Respirar caminando", ritmo: "Escalera 1 a 10 pasos", fases: fasesCaminando() }
+    ],
+    pasos: [
+      "Elegí caminar o mover los brazos.",
+      "Caminando: inhalá un paso y exhalá un paso; subí de a uno hasta diez y volvé.",
+      "Con brazos: abrí el pecho al inhalar y cerralo al exhalar.",
+      "Si te agitás, bajá la escalera o volvé a respirar normal."
+    ],
+    fundamento: "Coordinar el aire con el movimiento mantiene el ritmo sin necesidad de contar y suma movimiento cotidiano.",
+    precauciones: "Sin agitarte. Si te falta el aire, pará y respirá normal."
   }
 ];
 
-const OBJETIVOS = [
-  {
-    id: "calmar",
-    etiqueta: "Calmarme ahora",
-    idTecnica: "suspiro",
-    porQue: "El suspiro cíclico (dos inhalaciones y una exhalación larga) es la técnica con mejor evidencia directa para mejorar el ánimo en pocos minutos.",
-    dosis: "Unos 5 minutos, o 3 a 4 suspiros cuando lo necesites.",
-    autoconfig: { voz: "completa al inicio", campana: "Sí", pantalla: "Normal" }
-  },
-  {
-    id: "estres",
-    etiqueta: "Bajar el estrés y la ansiedad",
-    idTecnica: "lenta-guiada",
-    porQue: "La respiración lenta a 5-6 por minuto tiene el respaldo más consistente para el estrés y la ansiedad con el tiempo.",
-    dosis: "5 a 10 minutos al día, al menos 4 semanas.",
-    autoconfig: { voz: "Decreciente", campana: "Sí", pantalla: "Normal" }
-  },
-  {
-    id: "dormir",
-    etiqueta: "Dormir",
-    idTecnica: "para-dormir",
-    porQue: "La exhalación larga, acostado y con la voz que se apaga, ayuda a bajar la activación antes de dormir.",
-    dosis: "5 a 10 minutos, acostado.",
-    autoconfig: { voz: "Mínima, se apaga", campana: "No", pantalla: "Oscura" }
-  },
-  {
-    id: "foco",
-    etiqueta: "Recuperar el foco",
-    idTecnica: "foco",
-    porQue: "Usar la respiración como ancla para volver al presente cuando la mente está dispersa.",
-    dosis: "2 a 3 minutos.",
-    autoconfig: { voz: "Mínima", campana: "Sí", pantalla: "Normal" }
-  },
-  {
-    id: "presion",
-    etiqueta: "Presión arterial (complemento)",
-    idTecnica: "lenta-guiada",
-    porQue: "La respiración lenta puede ayudar de forma modesta a algunas personas, como complemento y nunca como reemplazo del tratamiento. Consultá con tu médico antes de tocar la medicación.",
-    dosis: "5 minutos o más, al menos 3 días por semana, durante 4 semanas.",
-    autoconfig: { voz: "Completa al inicio", campana: "Sí", pantalla: "Normal" },
-    avisoMedico: true
-  },
-  {
-    id: "diafragmatica",
-    etiqueta: "Aprender la respiración diafragmática",
-    idTecnica: "diafragmatica",
-    porQue: "Ejercicio de aprendizaje acostado: una mano en el pecho, otra en la panza, para sentir el diafragma.",
-    dosis: "5 minutos, acostado.",
-    autoconfig: { voz: "Con referencias físicas", campana: "Sí", pantalla: "Normal" }
-  }
+const ATAJOS = [
+  { id: "suspiro", texto: "Calmarme ya" },
+  { id: "resonante", texto: "Bajar estrés" },
+  { id: "exhalacion", texto: "Dormir" },
+  { id: "cuadrada", texto: "Recuperar foco" },
+  { id: "descongestion", texto: "Destapar nariz" }
 ];
 
-/* ---------- Frases habladas: clave -> variantes cortas/largas ----------
-   Cada frase respeta el largo de la fase (~2 palabras por segundo).
-   Nunca se prometen resultados; cada una señala una sensación física. */
-const FRASES = {
-  "lenta-inhalar": {
-    corta: ["Inhalá por la nariz… suave…", "Cinco para adentro… sin apurar…"],
-    larga: ["Inhalá por la nariz… cinco segundos… la panza sube…", "Aire por la nariz… parejo, sin cortes… cinco segundos…"]
-  },
-  "lenta-exhalar": {
-    corta: ["Exhalá por la boca… soltá el aire…", "Cinco para afuera… con calma…"],
-    larga: ["Exhalá por la boca… cinco segundos… soltá los hombros…", "Soltá el aire… parejo… sin apretar… cinco segundos…"]
-  },
-  "suspiro-inhalar": {
-    corta: ["Inhalá por la nariz…", "Aire por la nariz… suave…"],
-    larga: ["Inhalá por la nariz… suavemente…", "Tomá aire por la nariz… sin llenar de más…"]
-  },
-  "suspiro-mas": {
-    corta: ["Un poco más…", "Un sorbito más…"],
-    larga: ["Un poco más de aire…", "Un sorbito más… sin soltar el primero…"]
-  },
-  "suspiro-exhalar": {
-    corta: ["Soltá largo por la boca… aflojá los hombros…", "Exhalá largo… soltalo todo…"],
-    larga: ["Soltá largo por la boca… despacio… aflojá los hombros… ahhh…", "Exhalá bien largo… soltá todo el cuerpo… sin apretar…"]
-  },
-  "dormir-inhalar": {
-    corta: ["Inhalá… despacio.", "Aire por la nariz… suave."],
-    larga: ["Inhalá… muy despacio… suave…", "Aire por la nariz… lento… sin apurar…"]
-  },
-  "dormir-exhalar": {
-    corta: ["Soltá… como un suspiro.", "Exhalá… largo…"],
-    larga: ["Soltá el aire… como un suspiro largo… dejá caer los hombros…", "Exhalá… muy largo… aflojá todo… soltá el aire…"]
-  },
-  "foco-inhalar": {
-    corta: ["Inhalá… cuatro tiempos.", "Aire por la nariz… cuatro…"],
-    larga: ["Inhalá contando hasta cuatro… sin retener… suave…", "Aire por la nariz… parejo… cuatro tiempos…"]
-  },
-  "foco-exhalar": {
-    corta: ["Exhalá… cuatro tiempos.", "Soltá el aire… cuatro…"],
-    larga: ["Exhalá contando hasta cuatro… soltá… con calma…", "Soltá el aire… mismo ritmo… cuatro tiempos…"]
-  },
-  "dia-inhalar": {
-    corta: ["Inhalá por la nariz… la panza sube.", "Inhalá suave… sin subir el pecho…"],
-    larga: ["Inhalá por la nariz… sentí que sube la panza… el pecho casi no se mueve…", "Aire por la nariz… suave… la panza se expande… sin subir el pecho…"]
-  },
-  "dia-exhalar": {
-    corta: ["Soltá el aire por la boca… la panza baja.", "Exhalá despacio… como empañando un vidrio…"],
-    larga: ["Exhalá lento por la boca… la panza baja… largo y suave… sin apretar…", "Soltá el aire… como empañando un vidrio… hasta soltar todo… sin apretar…"]
-  },
-  "mapa-observar": {
-    corta: ["Respirá como lo hacés ahora… sin cambiar nada.", "Observá qué se mueve más… el pecho o la panza…"],
-    larga: ["Una mano en el pecho, otra en la panza. Respirá sin cambiar nada… ¿cuál se mueve más?", "Cualquier respuesta está bien: es solo información… observá tu respiración…"]
-  }
+function practicaPorId(id) {
+  return PRACTICAS.filter(function (x) { return x.id === id; })[0] || PRACTICAS[0];
+}
+
+/* ============================ Estado ============================ */
+const estado = {
+  practica: PRACTICAS[0],
+  varianteIdx: 0,
+  duracionMin: 3,
+  postura: "sentado",
+  corriente: false,
+  pausa: false,
+  faseIdx: 0,
+  faseRestanteMs: 0,
+  totalMs: 0,
+  transcurridoMs: 0,
+  ciclos: 0,
+  timer: null,
+  tipo: "guiada",
+  wake: null,
+  cronoInicio: 0,
+  cronoCorriendo: false,
+  cronoFinalizado: false,
+  cronoValor: 0,
+  ultimoMinuto: 0,
+  tab: "todas"
 };
 
-const ALLOWED_TEXTS = Object.values(FRASES).flatMap(function (v) {
-  return v.corta.concat(v.larga);
-});
-
-/* ---------- Voz guiada (/api/tts, solo frases permitidas) ---------- */
-
-let vozAudio = null;
-let turnoVoz = 0;
-const cacheAudioVoz = new Map();
-
-function vozHabilitada() {
-  return window.ZEFIR_VOZ_SERVIDOR !== false;
-}
-
-const NOMBRES_VOZ = {
-  "edge_elena": "Elena (Edge TTS)",
-  "edge_tomas": "Tomás (Edge TTS)",
-  "edge_elvira": "Elvira (Edge TTS)",
-  "edge_alvaro": "Álvaro (Edge TTS)"
+/* ============================ Audio ============================ */
+const AUDIO_DIR = "assets/audio/voices/";
+const CLIPS = {
+  inhala: "inhala.mp3",
+  un_poco_mas: "un_poco_mas.mp3",
+  sostene: "sostene.mp3",
+  exhala: "exhala.mp3",
+  cambia: "cambia.mp3",
+  normal: "normal.mp3",
+  fin: "fin.mp3",
+  muestra: "muestra.mp3"
 };
-
-const VOZ_GUARDADA = "respiracion:voz";
-const OBJETIVO_GUARDADO = "respiracion:objetivo";
-const TECNICA_GUARDADA = "respiracion:tecnica";
-let vozFijada = null;
-
-function vozDelSelector() {
-  const sel = document.getElementById("select-voz");
-  const v = sel ? sel.value : "";
-  return NOMBRES_VOZ[v] ? v : "edge_elena";
-}
-
-function vozElegida() {
-  return vozFijada || vozDelSelector();
-}
-
-function fijarVozSesion() {
-  vozFijada = vozDelSelector();
-  return vozFijada;
-}
-
-function textoDeFrase(fraseId) {
-  const entrada = FRASES[fraseId];
-  if (!entrada) return "";
-  const pool = typeof entrada === "string" ? [entrada] : entrada.corta;
-  return pool[0];
-}
-
-function urlAudioVoz(texto, genero) {
-  if (!vozHabilitada()) return Promise.reject(new Error("voz-off"));
-  if (!texto) return Promise.reject(new Error("sin texto"));
-  const clave = genero + "|" + texto;
-  if (!cacheAudioVoz.has(clave)) {
-    const ruta = "/api/tts?id=" + encodeURIComponent(texto) +
-      "&text=" + encodeURIComponent(texto) +
-      "&voice=" + encodeURIComponent(genero);
-    const promesa = fetch(ruta).then(function (r) {
-      if (!r.ok) throw new Error("tts " + r.status);
-      return r.blob();
-    }).then(function (b) { return URL.createObjectURL(b); })
-      .catch(function (e) { cacheAudioVoz.delete(clave); throw e; });
-    cacheAudioVoz.set(clave, promesa);
-  }
-  return cacheAudioVoz.get(clave);
-}
-
-function fraseDeFase(fase, ciclos) {
-  const f = estado.tec.fases[fase];
-  if (!f.fraseId) return "";
-  const entrada = FRASES[f.fraseId];
-  if (!entrada) return "";
-  const esPrimera = fase === 0 && ciclos === 0 && estado.esPrimeraSesion;
-  const pool = esPrimera && entrada.larga.length ? entrada.larga : (f.seg <= 4 ? entrada.corta : entrada.larga);
-  const turno = typeof estado.ciclos === "number" ? estado.ciclos : 0;
-  return pool[turno % pool.length];
-}
-
-function precargarFrase(fase, ciclos) {
-  if (!vozHabilitada()) return;
-  const f = estado.tec.fases[fase];
-  if (!f || !f.fraseId) return;
-  const texto = fraseDeFase(fase, ciclos);
-  urlAudioVoz(texto, vozElegida()).catch(function () {});
-}
-
-function detenerVoz() {
-  turnoVoz += 1;
-  if (vozAudio) {
-    vozAudio.onended = null;
-    vozAudio.onerror = null;
-    vozAudio.pause();
-    vozAudio = null;
-  }
-}
-
-function hablar(texto, forzar) {
-  const check = document.getElementById("check-voz");
-  if (!forzar && check && !check.checked) return;
-  detenerVoz();
-  if (!vozHabilitada()) {
-    notaVoz("La voz guiada no está disponible en la versión publicada; seguimos con el círculo y el sonido ambiente.");
-    return;
-  }
-  const miTurno = turnoVoz;
-  let yaAviso = false;
-  function notaVoz(texto) {
-    const nota = document.getElementById("nota-voz");
-    if (nota) nota.textContent = texto || "";
-    const aviso = document.getElementById("fase-aviso");
-    if (aviso) aviso.textContent = texto ? "Voz no disponible: seguimos con el círculo y el sonido." : "";
-  }
-  function avisarFallo() {
-    if (yaAviso || miTurno !== turnoVoz) return;
-    yaAviso = true;
-    document.documentElement.dataset.motorVoz = "sin-servidor";
-    notaVoz("No se pudo cargar la voz; la práctica sigue con el círculo y el sonido ambiente.");
-  }
-  if (!texto) { avisarFallo(); return; }
-  const vozActual = vozElegida();
-  urlAudioVoz(texto, vozActual).then(function (url) {
-    if (miTurno !== turnoVoz) return;
-    const a = new Audio(url);
-    vozAudio = a;
-    const vol = parseFloat(document.getElementById("vol-voz").value) / 100 || 0;
-    a.volume = vol;
-    a.onplay = function () {
-      document.documentElement.dataset.motorVoz = "edge";
-      notaVoz("");
-      atenuarAmbiente(true);
-    };
-    a.onended = function () { atenuarAmbiente(false); };
-    a.onerror = function () { atenuarAmbiente(false); avisarFallo(); };
-    a.play().catch(avisarFallo);
-  }).catch(avisarFallo);
-}
-
-/* ---------- Sonido ambiente ---------- */
+let cueActual = null;
 
 let audioCtx = null;
 let ambienteGain = null;
@@ -383,12 +368,8 @@ function crearAmbiente() {
   if (audioCtx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
-  try {
-    audioCtx = new AC();
-  } catch (e) {
-    audioCtx = null;
-    return;
-  }
+  try { audioCtx = new AC(); } catch (e) { audioCtx = null; return; }
+
   const master = audioCtx.createGain();
   master.gain.value = 0;
   master.connect(audioCtx.destination);
@@ -465,43 +446,74 @@ function crearAmbiente() {
   lfo.start();
 }
 
-function animarRespiracionSonora(f) {
+function animarSonidoFase(f) {
   if (!audioCtx || !respiraGain) return;
-  const esExhalar = esExhalarFase(f);
+  const esExhalar = /exhal|zumb|pausa/i.test(f.etiqueta);
   const t = audioCtx.currentTime;
   respiraGain.gain.cancelScheduledValues(t);
   respiraGain.gain.setTargetAtTime(esExhalar ? 0.42 : 1.0, t, Math.max(0.4, f.seg / 3.2));
 }
 
-function sonarCambio(esExhalar, esExtra) {
+function sonarCampana(clave) {
   if (!audioCtx || !chimeGain) return;
-  const check = document.getElementById("check-ambiente");
-  if (check && !check.checked) return;
   if (audioCtx.state === "suspended") audioCtx.resume();
-  const base = esExtra ? 440 : esExhalar ? 293.66 : 392;
+  const mapa = { inhala: 392, un_poco_mas: 440, sostene: 523.25, exhala: 293.66, cambia: 440, normal: 349.23, fin: 261.63, muestra: 392 };
+  const base = mapa[clave] || 349.23;
   const t = audioCtx.currentTime;
-  [[base, 0.07, 1.8], [base * 2, 0.022, 0.9]].forEach(function (def) {
+  const dur = clave === "fin" ? 2.4 : clave === "exhala" ? 1.6 : 1.1;
+  [[base, 0.07], [base * 2, 0.02]].forEach(function (def) {
     const osc = audioCtx.createOscillator();
     osc.type = "sine";
     osc.frequency.value = def[0];
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(def[1], t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + def[2]);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(g);
     g.connect(chimeGain);
     osc.start(t);
-    osc.stop(t + def[2] + 0.1);
+    osc.stop(t + dur + 0.1);
   });
 }
 
+function precargarVoz() {
+  if (!$("check-voz").checked) return;
+  const voz = $("select-voz").value;
+  Object.keys(CLIPS).forEach(function (clave) {
+    const a = new Audio(AUDIO_DIR + voz + "/" + CLIPS[clave]);
+    a.preload = "auto";
+  });
+}
+
+function reproducirCue(clave, forzar) {
+  if (!clave) return;
+  const tonos = $("check-tonos").checked;
+  const vozOn = $("check-voz").checked || forzar;
+  if (tonos || !vozOn) {
+    if (tonos || forzar) { crearAmbiente(); sonarCampana(clave); }
+    return;
+  }
+  const voz = $("select-voz").value;
+  const url = AUDIO_DIR + voz + "/" + CLIPS[clave];
+  if (cueActual) { try { cueActual.pause(); } catch (e) {} cueActual = null; }
+  const a = new Audio(url);
+  a.volume = (parseFloat($("vol-voz").value) || 0) / 100;
+  let respaldo = false;
+  a.onerror = function () { if (!respaldo) { respaldo = true; sonarCampana(clave); } };
+  a.play().catch(function () { if (!respaldo) { respaldo = true; sonarCampana(clave); } });
+  cueActual = a;
+}
+
+function detenerCue() {
+  if (cueActual) { try { cueActual.pause(); } catch (e) {} cueActual = null; }
+}
+
 function iniciarAmbiente() {
-  const check = document.getElementById("check-ambiente");
-  if (check && !check.checked) return;
+  if (!$("check-ambiente").checked) return;
   crearAmbiente();
   if (!audioCtx || !ambienteGain) return;
   if (audioCtx.state === "suspended") audioCtx.resume();
-  const vol = parseFloat(document.getElementById("vol-ambiente").value) / 100 || 0;
+  const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
   ambienteGain.gain.cancelScheduledValues(t);
   ambienteGain.gain.setTargetAtTime(vol * 0.5, t, 0.8);
@@ -516,603 +528,719 @@ function detenerAmbiente() {
 
 function atenuarAmbiente(activo) {
   if (!audioCtx || !ambienteGain) return;
-  if (!activo && ambienteGain.gain.value < 0.02) return;
+  const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
-  const vol = parseFloat(document.getElementById("vol-ambiente").value) / 100 || 0;
   ambienteGain.gain.setTargetAtTime(activo ? vol * 0.2 : vol * 0.5, t, 0.25);
 }
 
-/* ---------- Entrenador ---------- */
-
-const els = {
-  circulo: document.getElementById("circulo"),
-  faseTexto: document.getElementById("fase-texto"),
-  faseSegundos: document.getElementById("fase-segundos"),
-  contador: document.getElementById("contador-ciclos"),
-  tiempo: document.getElementById("tiempo-total"),
-  restante: document.getElementById("duracion-restante"),
-  btnIniciar: document.getElementById("btn-iniciar"),
-  btnDetener: document.getElementById("btn-detener"),
-  btnPausar: document.getElementById("btn-pausar"),
-  selTecnica: document.getElementById("select-tecnica")
-};
-
-const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const estado = {
-  corriendo: false,
-  pausa: false,
-  preparando: false,
-  terminado: false,
-  tec: null,
-  objetivo: null,
-  fase: 0,
-  ciclos: 0,
-  cicloGuiaRestantes: 2,
-  inicio: 0,
-  duracionMs: 0,
-  proxFaseEn: 0,
-  faseRestanteMs: 0,
-  timer: null,
-  esPrimeraSesion: true,
-  ratingAntes: null,
-  ratingDespues: null,
-  wakeLock: null
-};
-
-function tecnicaActual() {
-  const id = els.selTecnica ? els.selTecnica.value : TECNICAS[0].id;
-  return TECNICAS.filter(function (t) { return t.id === id; })[0] || TECNICAS[0];
+/* ============================ Biblioteca ============================ */
+function fasesDe(practica, varianteIdx) {
+  if (practica.variantes && practica.variantes[varianteIdx]) return practica.variantes[varianteIdx].fases;
+  return practica.fases || [];
+}
+function ritmoDe(practica, varianteIdx) {
+  if (practica.variantes && practica.variantes[varianteIdx]) return practica.variantes[varianteIdx].ritmo;
+  return practica.ritmo;
 }
 
-function objetivoPorId(id) {
-  return OBJETIVOS.filter(function (o) { return o.id === id; })[0] || OBJETIVOS[0];
-}
-
-function tecnicaPorId(id) {
-  return TECNICAS.filter(function (t) { return t.id === id; })[0] || TECNICAS[0];
-}
-
-function fmtTiempo(segundos) {
-  const m = Math.floor(segundos / 60);
-  const s = segundos % 60;
-  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-}
-
-function duracionMasCercana(minutos) {
-  return [1, 3, 5, 10].reduce(function (mejor, opcion) {
-    return Math.abs(opcion - minutos) < Math.abs(mejor - minutos) ? opcion : mejor;
-  }) * 60000;
-}
-
-function mostrarPanel(id) {
-  ["check-before", "setup-panel", "sesion", "check-after"].forEach(function (p) {
-    const el = document.getElementById(p);
-    if (el) el.classList.toggle("hidden", p !== id);
+function renderAtajos() {
+  const cont = $("atajos-chips");
+  cont.innerHTML = "";
+  ATAJOS.forEach(function (a) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.setAttribute("data-practicar", a.id);
+    b.innerHTML = a.texto + ' <span class="chip-flecha" aria-hidden="true">→</span>';
+    cont.appendChild(b);
   });
-  if (id === "sesion") {
-    const nombre = estado.objetivo ? estado.objetivo.etiqueta : (estado.tec ? estado.tec.nombre : "");
-    document.getElementById("sesion-objetivo").textContent = nombre;
+}
+
+function renderTabs() {
+  const cont = $("tabs");
+  cont.innerHTML = "";
+  const defs = [{ id: "todas", nombre: "Todas" }].concat(Object.keys(CATEGORIAS).map(function (k) { return { id: k, nombre: CATEGORIAS[k] }; }));
+  defs.forEach(function (d) {
+    const n = d.id === "todas" ? PRACTICAS.length : PRACTICAS.filter(function (x) { return x.categoria === d.id; }).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab" + (estado.tab === d.id ? " activo" : "");
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", estado.tab === d.id ? "true" : "false");
+    b.setAttribute("data-tab", d.id);
+    b.textContent = d.nombre + " (" + n + ")";
+    cont.appendChild(b);
+  });
+}
+
+function tarjetaHTML(practica) {
+  const badge = practica.pausa
+    ? '<span class="badge-pausa">Con pausa de aire · Nivel intermedio / Sin forzar</span>'
+    : "";
+  return '<article class="tarjeta-tecnica">' +
+    '<div class="tarjeta-top"><span class="tag-cat">' + CATEGORIAS[practica.categoria] + '</span>' + badge + '</div>' +
+    '<h3>' + practica.nombre + '</h3>' +
+    '<p class="tarjeta-resumen">' + practica.resumen + '</p>' +
+    '<p class="tarjeta-ritmo">' + practica.ritmo + '</p>' +
+    '<div class="tarjeta-acciones">' +
+      '<button class="boton principal sm" type="button" data-practicar="' + practica.id + '">Practicar</button>' +
+      '<button class="link-como" type="button" data-como="' + practica.id + '">Cómo se hace</button>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderTarjetas() {
+  const track = $("carrusel-track");
+  const lista = estado.tab === "todas" ? PRACTICAS : PRACTICAS.filter(function (x) { return x.categoria === estado.tab; });
+  track.innerHTML = lista.map(tarjetaHTML).join("");
+  track.scrollLeft = 0;
+  requestAnimationFrame(function () { actualizarCarrusel(); });
+}
+
+function paso() {
+  const card = $("carrusel-track").querySelector(".tarjeta-tecnica");
+  if (!card) return 300;
+  return card.getBoundingClientRect().width + 18;
+}
+
+function metricasCarrusel() {
+  const track = $("carrusel-track");
+  const max = Math.max(0, track.scrollWidth - track.clientWidth);
+  const pages = Math.min(6, Math.max(1, Math.ceil(track.scrollWidth / Math.max(1, track.clientWidth))));
+  return { track: track, max: max, pages: pages };
+}
+
+function crearDots() {
+  const m = metricasCarrusel();
+  const cont = $("carrusel-dots");
+  cont.innerHTML = "";
+  if (m.pages <= 1) return;
+  for (let i = 0; i < m.pages; i++) {
+    const d = document.createElement("button");
+    d.type = "button";
+    d.className = "dot";
+    d.setAttribute("aria-label", "Ir al grupo " + (i + 1));
+    d.addEventListener("click", function () {
+      m.track.scrollTo({ left: (m.max / (m.pages - 1)) * i, behavior: "smooth" });
+    });
+    cont.appendChild(d);
   }
 }
 
-function esExhalarFase(f) {
-  return /^(Exhal|Soltá)/.test(f.texto);
+function actualizarCarrusel() {
+  const m = metricasCarrusel();
+  $("carrusel-prev").disabled = m.track.scrollLeft <= 4;
+  $("carrusel-next").disabled = m.track.scrollLeft >= m.max - 4;
+  if ($("carrusel-dots").children.length !== (m.pages > 1 ? m.pages : 0)) crearDots();
+  const activo = m.max ? Math.round((m.track.scrollLeft / m.max) * (m.pages - 1)) : 0;
+  Array.from($("carrusel-dots").children).forEach(function (d, i) {
+    d.classList.toggle("activo", i === activo);
+  });
 }
 
-function aplicarFase() {
-  if (!estado.tec || !estado.tec.fases.length) return;
-  const f = estado.tec.fases[estado.fase];
-  els.faseTexto.textContent = f.etiqueta || f.texto.split(" ")[0];
-  els.faseSegundos.textContent = f.seg + " s";
-  const esExhalar = esExhalarFase(f);
-  els.circulo.classList.toggle("exhalar", esExhalar);
-  els.circulo.style.transitionDuration = f.seg + "s";
-  if (reduceMotion) {
-    els.circulo.style.transform = "none";
-    els.circulo.style.opacity = esExhalar ? "0.55" : "1";
+function moverCarrusel(dir) {
+  $("carrusel-track").scrollBy({ left: dir * paso(), behavior: "smooth" });
+}
+
+function configurarCarrusel() {
+  const track = $("carrusel-track");
+  let down = false, movido = false, startX = 0, startLeft = 0;
+
+  $("carrusel-prev").addEventListener("click", function () { moverCarrusel(-1); });
+  $("carrusel-next").addEventListener("click", function () { moverCarrusel(1); });
+
+  track.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    down = true; movido = false; startX = e.clientX; startLeft = track.scrollLeft;
+    track.classList.add("dragging");
+    try { track.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  track.addEventListener("pointermove", function (e) {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) movido = true;
+    if (movido) track.scrollLeft = startLeft - dx;
+  });
+  function soltar() {
+    if (!down) return;
+    down = false;
+    track.classList.remove("dragging");
+    setTimeout(function () { movido = false; }, 250);
+  }
+  track.addEventListener("pointerup", soltar);
+  track.addEventListener("pointercancel", soltar);
+  track.addEventListener("click", function (e) {
+    if (movido) { e.preventDefault(); e.stopPropagation(); movido = false; }
+  }, true);
+
+  track.addEventListener("wheel", function (e) {
+    if (e.shiftKey) { e.preventDefault(); track.scrollLeft += e.deltaY; }
+  }, { passive: false });
+
+  track.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); moverCarrusel(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); moverCarrusel(-1); }
+    if (e.key === "Home") { e.preventDefault(); track.scrollTo({ left: 0, behavior: "smooth" }); }
+    if (e.key === "End") { e.preventDefault(); track.scrollTo({ left: track.scrollWidth, behavior: "smooth" }); }
+  });
+
+  let pendiente = false;
+  track.addEventListener("scroll", function () {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(function () { pendiente = false; actualizarCarrusel(); });
+  });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { crearDots(); actualizarCarrusel(); }).observe(track);
+  }
+  window.addEventListener("resize", function () { crearDots(); actualizarCarrusel(); });
+}
+
+/* ============================ Selector de técnica ============================ */
+function actualizarSelector() {
+  const practica = estado.practica;
+  $("tecnica-actual-nombre").textContent = practica.nombre;
+  $("tecnica-actual-cat").textContent = CATEGORIAS[practica.categoria];
+
+  const campoVar = $("campo-variante");
+  const pillsVar = $("pills-variante");
+  pillsVar.innerHTML = "";
+  if (practica.variantes && practica.variantes.length > 1) {
+    campoVar.classList.remove("hidden");
+    practica.variantes.forEach(function (v, i) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === estado.varianteIdx ? " activo" : "");
+      b.textContent = v.nombre;
+      b.addEventListener("click", function () {
+        estado.varianteIdx = i;
+        actualizarSelector();
+      });
+      pillsVar.appendChild(b);
+    });
   } else {
-    els.circulo.style.opacity = "1";
-    els.circulo.style.transform = "scale(" + f.escala + ")";
+    campoVar.classList.add("hidden");
+    estado.varianteIdx = 0;
   }
-  estado.proxFaseEn = Date.now() + f.seg * 1000;
-  animarRespiracionSonora(f);
-  sonarCambio(esExhalar, /un poco más/i.test(f.texto));
 
-  /* Voz: guía completa los primeros N ciclos, luego campana y recordatorio cada 5 ciclos. */
-  let hablarAhora = null;
-  if (estado.ciclos < estado.cicloGuiaRestantes) {
-    hablarAhora = fraseDeFase(estado.fase, estado.ciclos);
-  } else if (estado.ciclos > 0 && estado.ciclos % 5 === 0 && estado.fase === 0) {
-    hablarAhora = estado.tec.recordatorio;
-  }
-  if (hablarAhora) hablar(hablarAhora);
-  precargarSiguiente();
+  $("postura-linea").textContent = estado.postura === "acostado"
+    ? "Acostado boca arriba, rodillas libres y mandíbula suelta."
+    : "Columna erguida, hombros sueltos, labios cerrados y lengua suave en el paladar.";
 }
 
-function precargarSiguiente() {
-  if (!estado.tec || !estado.tec.fases.length) return;
-  let sig = estado.fase + 1;
-  let ciclos = estado.ciclos;
-  if (sig >= estado.tec.fases.length) { sig = 0; ciclos += 1; }
-  precargarFrase(sig, ciclos);
+function renderListaTecnica() {
+  const cont = $("lista-tecnica");
+  cont.innerHTML = "";
+  Object.keys(CATEGORIAS).forEach(function (cat) {
+    const grupo = document.createElement("div");
+    grupo.className = "lista-grupo";
+    const titulo = document.createElement("p");
+    titulo.className = "lista-grupo-titulo";
+    titulo.textContent = CATEGORIAS[cat];
+    grupo.appendChild(titulo);
+    PRACTICAS.filter(function (x) { return x.categoria === cat; }).forEach(function (practica) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lista-item" + (practica.id === estado.practica.id ? " elegida" : "");
+      b.setAttribute("role", "option");
+      b.textContent = practica.nombre + (practica.pausa ? " · con pausa" : "");
+      b.addEventListener("click", function () {
+        seleccionarPractica(practica.id);
+        cerrarListaTecnica();
+      });
+      grupo.appendChild(b);
+    });
+    cont.appendChild(grupo);
+  });
 }
 
-function avanzarFase() {
-  estado.fase += 1;
-  if (estado.fase >= estado.tec.fases.length) {
-    estado.fase = 0;
-    estado.ciclos += 1;
-    els.contador.textContent = "Ciclos: " + estado.ciclos;
-    if (estado.ciclos === estado.cicloGuiaRestantes) {
-      /* Se terminó la guía completa: avisar con un recordatorio corto. */
-      hablar(estado.tec.recordatorio);
-    }
-  }
-  aplicarFase();
+function abrirListaTecnica() {
+  renderListaTecnica();
+  $("lista-tecnica").classList.remove("hidden");
+  $("btn-tecnica").setAttribute("aria-expanded", "true");
+}
+function cerrarListaTecnica() {
+  $("lista-tecnica").classList.add("hidden");
+  $("btn-tecnica").setAttribute("aria-expanded", "false");
 }
 
-function tick() {
-  if (!estado.corriendo || estado.pausa) return;
-  const ahora = Date.now();
-  estado.faseRestanteMs = Math.max(0, estado.proxFaseEn - ahora);
-  const restante = estado.faseRestanteMs / 1000;
-  const seg = Math.ceil(restante);
-  els.faseSegundos.textContent = seg + " s";
-  els.tiempo.textContent = "Tiempo: " + fmtTiempo(Math.floor((ahora - estado.inicio) / 1000));
+function seleccionarPractica(id) {
+  const practica = practicaPorId(id);
+  estado.practica = practica;
+  estado.varianteIdx = 0;
+  estado.duracionMin = practica.duracionDefault || 5;
+  $("check-nariz").checked = practica.nasalPorDefecto !== false;
+  actualizarSelector();
+  actualizarPillsDuracion();
+}
 
-  if (estado.duracionMs > 0) {
-    const transcurrido = ahora - estado.inicio;
-    const restMs = Math.max(0, estado.duracionMs - transcurrido);
-    els.restante.textContent = "Restante: " + fmtTiempo(Math.ceil(restMs / 1000));
-    if (restMs <= 0) finalizarSesion();
-  }
+function actualizarPillsDuracion() {
+  $("pills-duracion").querySelectorAll(".pill").forEach(function (b) {
+    b.classList.toggle("activo", parseInt(b.dataset.min, 10) === estado.duracionMin);
+  });
+}
 
-  if (ahora >= estado.proxFaseEn) avanzarFase();
+/* ============================ Modal ============================ */
+let modalPracticaId = null;
+
+function abrirModal(id) {
+  const practica = practicaPorId(id);
+  modalPracticaId = id;
+  $("modal-tag").textContent = CATEGORIAS[practica.categoria] + (practica.pausa ? " · Con pausa de aire" : "");
+  $("modal-titulo").textContent = practica.nombre;
+  $("modal-resumen").textContent = practica.resumen + " Ritmo sugerido: " + practica.ritmo + ".";
+  $("modal-pasos").innerHTML = practica.pasos.map(function (pasoTexto) { return "<li>" + pasoTexto + "</li>"; }).join("");
+  $("modal-fundamento").textContent = practica.fundamento;
+  $("modal-precauciones").textContent = practica.precauciones;
+  const modal = $("modal-tecnica");
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $("modal-practicar").focus();
+}
+function cerrarModal() {
+  $("modal-tecnica").classList.add("hidden");
+  $("modal-tecnica").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+/* ============================ Sesión ============================ */
+function mostrarStage(cual) {
+  ["circulo-wrap", "guia-nasal", "guia-pasos", "cronometro"].forEach(function (id) {
+    $(id).classList.toggle("hidden", id !== cual);
+  });
 }
 
 function iniciarSesion() {
-  if (estado.corriendo) return;
-  estado.tec = tecnicaActual();
-  if (!estado.tec || !estado.tec.fases.length) return;
-
-  estado.corriendo = true;
+  const practica = estado.practica;
+  estado.tipo = practica.tipo;
+  estado.corriente = true;
   estado.pausa = false;
-  estado.preparando = false;
-  estado.terminado = false;
-  estado.ratingDespues = null;
-  limpiarRating("rating-after");
-  estado.fase = 0;
+  estado.faseIdx = 0;
   estado.ciclos = 0;
-  estado.inicio = Date.now();
-  try {
-    estado.esPrimeraSesion = JSON.parse(localStorage.getItem("respiracion:sesiones") || "[]").length === 0;
-  } catch (e) { estado.esPrimeraSesion = true; }
-  estado.cicloGuiaRestantes = 2;
+  estado.transcurridoMs = 0;
+  estado.totalMs = (estado.duracionMin || practica.duracionDefault || 5) * 60000;
+  estado.duracionMin = Math.max(1, Math.round(estado.totalMs / 60000));
+  estado.cronoInicio = 0;
+  estado.cronoCorriendo = false;
+  estado.cronoFinalizado = false;
+  estado.cronoValor = 0;
+  estado.ultimoMinuto = 0;
 
-  const durSel = document.getElementById("select-duracion");
-  estado.duracionMs = durSel ? parseInt(durSel.value, 10) : 300000;
-  if (!estado.duracionMs || estado.duracionMs < 0) estado.duracionMs = 300000;
-  estado.faseRestanteMs = 0;
+  const fases = fasesDe(practica, estado.varianteIdx);
+  estado.faseRestanteMs = fases.length ? fases[0].seg * 1000 : 0;
 
-  fijarVozSesion();
-  try { localStorage.setItem(TECNICA_GUARDADA, estado.tec.id); } catch (e) {}
-  try { localStorage.setItem(OBJETIVO_GUARDADO, estado.objetivo ? estado.objetivo.id : ""); } catch (e) {}
-
-  els.contador.textContent = "Ciclos: 0";
-  els.tiempo.textContent = "Tiempo: 00:00";
-  els.restante.textContent = "Restante: " + fmtTiempo(estado.duracionMs / 1000);
-
+  $("sesion-tecnica").textContent = practica.nombre;
+  $("sesion-categoria").textContent = CATEGORIAS[practica.categoria];
+  $("sesion").classList.remove("hidden");
+  $("sesion").setAttribute("aria-hidden", "false");
+  $("resumen").classList.add("hidden");
   document.body.classList.add("en-sesion");
-  if (document.getElementById("check-ojos").checked) document.body.classList.add("ojos-cerrados");
+  document.body.classList.toggle("ojos-cerrados", $("check-ojos").checked);
+  $("btn-pausar").textContent = "Pausar";
 
-  mostrarPanel("sesion");
+  if (estado.tipo === "alterna") mostrarStage("guia-nasal");
+  else if (estado.tipo === "pasos") mostrarStage("guia-pasos");
+  else if (estado.tipo === "crono") mostrarStage("cronometro");
+  else mostrarStage("circulo-wrap");
+
+  $("contador-ciclos").textContent = "Ciclos: 0";
+  $("tiempo-total").textContent = "Tiempo: 00:00";
+  $("duracion-restante").textContent = estado.tipo === "crono" ? "Restante: —" : "Restante: " + fmtTiempo(estado.totalMs / 1000);
+  $("progreso-barra").style.width = "0%";
+  $("sesion-nota").textContent = estado.postura === "acostado"
+    ? "Si sentís mareo o falta de aire, frená y respirá normal."
+    : "Si sentís mareo o falta de aire, frená y respirá normal.";
+
+  if (estado.tipo === "crono") {
+    $("crono-tiempo").textContent = "0,0 s";
+    $("crono-resultado").classList.add("hidden");
+    $("btn-marcar").textContent = "Empezar";
+  }
+
+  $("circulo").classList.toggle("libre", estado.tipo === "libre");
+  if (estado.tipo === "libre") {
+    $("fase-texto").textContent = "Respirá";
+    $("fase-segundos").textContent = "a tu ritmo";
+    $("fase-detalle").textContent = "Observá el aire o recorré las sensaciones del cuerpo, sin corregir nada.";
+    $("circulo").style.transitionDuration = "0s";
+    $("circulo").style.transform = reduceMotion ? "none" : "scale(0.92)";
+    void $("circulo").offsetWidth;
+  } else if (estado.tipo !== "crono") {
+    $("circulo").style.transitionDuration = "0s";
+    $("circulo").style.transform = reduceMotion ? "none" : "scale(0.5)";
+    void $("circulo").offsetWidth;
+  }
+
   iniciarAmbiente();
-  aplicarFase();
+  solicitarWakeLock();
+  if (estado.tipo !== "crono") aplicarFase(true);
+  else $("fase-detalle").textContent = "Exhalá suave, tocá Empezar y marcá cuando aparezca la primera gana de respirar.";
 
   estado.timer = setInterval(tick, 100);
-  solicitarWakeLock();
 }
 
+function aplicarFase(primera) {
+  const fases = fasesDe(estado.practica, estado.varianteIdx);
+  if (!fases.length) return;
+  const f = fases[estado.faseIdx];
+  const circulo = $("circulo");
+  if (estado.tipo === "guiada" || estado.tipo === "alterna") {
+    if (estado.tipo === "guiada") {
+      $("fase-texto").textContent = f.etiqueta;
+      $("fase-segundos").textContent = fmtSeg(f.seg);
+      if (reduceMotion) {
+        circulo.style.transform = "none";
+        circulo.style.opacity = /exhal|pausa/i.test(f.etiqueta) ? "0.55" : "1";
+      } else {
+        circulo.style.opacity = "1";
+        circulo.style.transitionDuration = f.seg + "s";
+        circulo.style.transform = "scale(" + f.escala + ")";
+      }
+    }
+    if (estado.tipo === "alterna") actualizarGuiaNasal(f);
+  } else if (estado.tipo === "pasos") {
+    actualizarGuiaPasos(f);
+  }
+
+  $("fase-detalle").textContent = textoFase(f);
+  if (estado.ultimoMinuto === 0 && estado.tipo !== "crono") { /* marca de inicio */ }
+  if (!primera) {
+    reproducirCue(f.audio);
+    animarSonidoFase(f);
+  } else {
+    reproducirCue(f.audio);
+  }
+}
+
+function textoFase(f) {
+  let texto = f.texto || "";
+  if (/^(Exhal|Zumb|Pausa)/i.test(f.etiqueta)) {
+    const nasal = $("check-nariz").checked;
+    texto = texto.replace(/por la boca/i, nasal ? "por la nariz" : "por la boca");
+  }
+  return texto;
+}
+
+function actualizarGuiaNasal(f) {
+  const izq = document.querySelector(".fosa.izq");
+  const der = document.querySelector(".fosa.der");
+  izq.classList.remove("activa", "tapada");
+  der.classList.remove("activa", "tapada");
+  if (f.lado === "izq") { izq.classList.add("activa"); der.classList.add("tapada"); }
+  else if (f.lado === "der") { der.classList.add("activa"); izq.classList.add("tapada"); }
+  $("manual-nasal").textContent = f.texto + (f.lado ? " (tapá la otra fosa)" : "");
+  $("fosa-segundos").textContent = fmtSeg(f.seg);
+}
+
+function actualizarGuiaPasos(f) {
+  const ronda = Math.min(estado.ciclos + 1, 6);
+  $("paso-ronda").textContent = "Ronda " + ronda + " de 6";
+  $("paso-texto").textContent = f.texto;
+  $("paso-segundos").textContent = fmtSeg(f.seg);
+}
+
+function siguientePasoManual() {
+  if (estado.tipo !== "pasos") return;
+  estado.faseRestanteMs = 0;
+  avanzarFase();
+}
+
+function avanzarFase() {
+  const fases = fasesDe(estado.practica, estado.varianteIdx);
+  if (!fases.length) return;
+  estado.faseIdx += 1;
+  if (estado.faseIdx >= fases.length) {
+    estado.faseIdx = 0;
+    estado.ciclos += 1;
+    $("contador-ciclos").textContent = "Ciclos: " + estado.ciclos;
+    if (estado.tipo === "pasos" && estado.ciclos >= 6) { finalizarSesion(true); return; }
+  }
+  const f = fases[estado.faseIdx];
+  estado.faseRestanteMs = f.seg * 1000;
+  aplicarFase(false);
+}
+
+function tick() {
+  if (!estado.corriente || estado.pausa) return;
+  estado.transcurridoMs += 100;
+
+  if (estado.tipo === "crono") {
+    if (estado.cronoCorriendo) {
+      estado.cronoValor = (Date.now() - estado.cronoInicio) / 1000;
+      $("crono-tiempo").textContent = estado.cronoValor.toFixed(1).replace(".", ",") + " s";
+      if (estado.cronoValor >= 60) detenerCrono(true);
+    }
+    $("tiempo-total").textContent = "Tiempo: " + fmtTiempo(estado.transcurridoMs / 1000);
+    return;
+  }
+
+  estado.faseRestanteMs -= 100;
+  estado.totalMs -= 100;
+  $("tiempo-total").textContent = "Tiempo: " + fmtTiempo(estado.transcurridoMs / 1000);
+  const restante = Math.max(0, estado.totalMs);
+  $("duracion-restante").textContent = "Restante: " + fmtTiempo(restante / 1000);
+  $("progreso-barra").style.width = Math.min(100, (estado.transcurridoMs / (estado.transcurridoMs + restante)) * 100) + "%";
+
+  if (estado.tipo === "libre") {
+    $("fase-segundos").textContent = fmtTiempo(estado.transcurridoMs / 1000);
+    const min = Math.floor(estado.transcurridoMs / 60000);
+    if (min > estado.ultimoMinuto) { estado.ultimoMinuto = min; sonarCampana("sostene"); }
+  } else {
+    const f = fasesDe(estado.practica, estado.varianteIdx)[estado.faseIdx];
+    if (f) {
+      if (estado.tipo === "guiada") $("fase-segundos").textContent = Math.max(0, Math.ceil(estado.faseRestanteMs / 1000)) + " s";
+      if (estado.tipo === "alterna") $("fosa-segundos").textContent = Math.max(0, Math.ceil(estado.faseRestanteMs / 1000)) + " s";
+      if (estado.tipo === "pasos") $("paso-segundos").textContent = Math.max(0, Math.ceil(estado.faseRestanteMs / 1000)) + " s";
+    }
+    if (estado.faseRestanteMs <= 0) avanzarFase();
+  }
+
+  if (estado.totalMs <= 0) finalizarSesion(true);
+}
+
+function finalizarSesion(completa) {
+  if (!estado.corriente) return;
+  estado.corriente = false;
+  clearInterval(estado.timer);
+  estado.timer = null;
+  detenerCue();
+  detenerAmbiente();
+  liberarWakeLock();
+  if (completa) reproducirCue("fin");
+
+  const minutos = estado.transcurridoMs / 60000;
+  let datos = minTexto(estado.transcurridoMs);
+  if (estado.tipo === "crono") {
+    datos = (estado.cronoValor ? estado.cronoValor.toFixed(1).replace(".", ",") + " s · " : "") + "medición guardada";
+  } else if (estado.tipo !== "libre") {
+    datos += " · " + estado.ciclos + (estado.ciclos === 1 ? " ciclo" : " ciclos");
+  }
+  $("resumen-eyebrow").textContent = completa ? "Sesión completa" : "Sesión detenida";
+  $("resumen-datos").textContent = datos;
+  $("resumen").classList.remove("hidden");
+}
+
+function pausarSesion() {
+  if (!estado.corriente) return;
+  estado.pausa = !estado.pausa;
+  $("btn-pausar").textContent = estado.pausa ? "Reanudar" : "Pausar";
+  if (estado.pausa) {
+    detenerCue();
+    atenuarAmbiente(false);
+    if (estado.tipo === "crono" && estado.cronoCorriendo) {
+      estado.cronoValor = (Date.now() - estado.cronoInicio) / 1000;
+      estado.cronoCorriendo = false;
+    }
+  } else {
+    atenuarAmbiente(true);
+    if (estado.tipo === "crono" && !estado.cronoFinalizado && estado.cronoValor > 0) {
+      estado.cronoInicio = Date.now() - estado.cronoValor * 1000;
+      estado.cronoCorriendo = true;
+    }
+  }
+}
+
+function cerrarSesion() {
+  estado.corriente = false;
+  estado.pausa = false;
+  clearInterval(estado.timer);
+  estado.timer = null;
+  detenerCue();
+  detenerAmbiente();
+  liberarWakeLock();
+  $("sesion").classList.add("hidden");
+  $("sesion").setAttribute("aria-hidden", "true");
+  $("resumen").classList.add("hidden");
+  document.body.classList.remove("en-sesion", "ojos-cerrados", "revelar");
+  $("circulo").classList.remove("libre");
+}
+
+/* Cronómetro */
+function iniciarCrono() {
+  if (estado.cronoFinalizado) { reiniciarCrono(); }
+  if (estado.cronoCorriendo) return;
+  estado.cronoInicio = Date.now() - estado.cronoValor * 1000;
+  estado.cronoCorriendo = true;
+  $("btn-marcar").textContent = "Marcar";
+  $("crono-resultado").classList.add("hidden");
+}
+function detenerCrono(guardar) {
+  if (!estado.cronoCorriendo) return;
+  estado.cronoCorriendo = false;
+  estado.cronoValor = (Date.now() - estado.cronoInicio) / 1000;
+  estado.cronoFinalizado = true;
+  $("crono-tiempo").textContent = estado.cronoValor.toFixed(1).replace(".", ",") + " s";
+  $("btn-marcar").textContent = "Otra vez";
+  const resultado = $("crono-resultado");
+  resultado.textContent = "Tu pausa de control: " + estado.cronoValor.toFixed(1).replace(".", ",") + " s. Es una referencia personal, no una competencia.";
+  resultado.classList.remove("hidden");
+  if (guardar) {
+    try { localStorage.setItem("zefir:pausa", estado.cronoValor.toFixed(1)); } catch (e) {}
+  }
+}
+function reiniciarCrono() {
+  estado.cronoCorriendo = false;
+  estado.cronoFinalizado = false;
+  estado.cronoValor = 0;
+  $("crono-tiempo").textContent = "0,0 s";
+  $("btn-marcar").textContent = "Empezar";
+  $("crono-resultado").classList.add("hidden");
+}
+
+/* Wake lock */
 function solicitarWakeLock() {
   if (navigator.wakeLock && navigator.wakeLock.request) {
     navigator.wakeLock.request("screen").then(function (lock) {
-      estado.wakeLock = lock;
+      estado.wake = lock;
+      lock.addEventListener("release", function () { estado.wake = null; });
     }).catch(function () {});
   }
 }
-
 function liberarWakeLock() {
-  if (estado.wakeLock) { estado.wakeLock.release().catch(function () {}); estado.wakeLock = null; }
-  document.body.classList.remove("en-sesion", "ojos-cerrados");
+  if (estado.wake) { try { estado.wake.release(); } catch (e) {} estado.wake = null; }
 }
 
-function togglePausa() {
-  if (!estado.corriendo || estado.terminado) return;
-  estado.pausa = !estado.pausa;
-  if (estado.timer) clearInterval(estado.timer);
-  estado.timer = null;
-  if (estado.pausa) {
-    estado.faseRestanteMs = Math.max(0, estado.proxFaseEn - Date.now());
-    estado.pausaEn = Date.now();
-    detenerVoz();
-    detenerAmbiente();
-    els.btnPausar.textContent = "Reanudar";
-    document.body.classList.add("pausada");
-  } else {
-    if (estado.pausaEn) {
-      estado.inicio += Date.now() - estado.pausaEn;
-      estado.pausaEn = null;
-    }
-    estado.proxFaseEn = Date.now() + estado.faseRestanteMs;
-    iniciarAmbiente();
-    estado.timer = setInterval(tick, 100);
-    els.btnPausar.textContent = "Pausar";
-    document.body.classList.remove("pausada");
-  }
-}
-
-function detener(silencioso) {
-  if (estado.timer) clearInterval(estado.timer);
-  estado.timer = null;
-  estado.corriendo = false;
-  estado.pausa = false;
-  estado.preparando = false;
-  estado.fase = 0;
-  estado.ciclos = 0;
-  detenerVoz();
-  detenerAmbiente();
-  liberarWakeLock();
-
-  els.circulo.classList.remove("exhalar");
-  els.circulo.style.transitionDuration = "0.3s";
-  els.circulo.style.transform = "scale(0.6)";
-  els.faseTexto.textContent = "Listo";
-  els.faseSegundos.textContent = "";
-  els.contador.textContent = "Ciclos: 0";
-  els.tiempo.textContent = "Tiempo: 00:00";
-  els.restante.textContent = "Restante: --:--";
-  vozFijada = null;
-
-  if (!silencioso) mostrarPanel("check-after");
-}
-
-function finalizarSesion() {
-  estado.terminado = true;
-  if (estado.timer) clearInterval(estado.timer);
-  estado.timer = null;
-  estado.corriendo = false;
-  detenerVoz();
-  detenerAmbiente();
-  liberarWakeLock();
-
-  const cierre = estado.tec.dormir ? "Quedate así. Respirá a tu ritmo." : estado.tec.cierre;
-  hablar(cierre);
-
-  els.faseTexto.textContent = "Listo";
-  els.faseSegundos.textContent = "";
-  els.circulo.classList.remove("exhalar");
-  els.circulo.style.transitionDuration = "0.3s";
-  els.circulo.style.transform = "scale(0.6)";
-  els.contador.textContent = "Ciclos: 0";
-  els.tiempo.textContent = "Tiempo: 00:00";
-  els.restante.textContent = "Restante: 00:00";
-
-  setTimeout(function () { mostrarPanel("check-after"); }, 2500);
-}
-
-/* ---------- Antes / Después (0-10, solo en el dispositivo) ---------- */
-
-function limpiarRating(containerId) {
-  const cont = document.getElementById(containerId);
-  if (!cont) return;
-  cont.querySelectorAll("button").forEach(function (b) {
-    b.setAttribute("aria-checked", "false");
-    b.classList.remove("activo");
-  });
-}
-
-function crearRating(containerId, clave) {
-  const cont = document.getElementById(containerId);
-  if (!cont) return;
-  cont.innerHTML = "";
-  for (let i = 0; i <= 10; i++) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = i;
-    btn.setAttribute("role", "radio");
-    btn.setAttribute("aria-checked", "false");
-    btn.dataset.val = i;
-    btn.className = "rating-btn";
-    btn.addEventListener("click", function () {
-      limpiarRating(containerId);
-      btn.setAttribute("aria-checked", "true");
-      btn.classList.add("activo");
-      estado[clave] = parseInt(btn.dataset.val, 10);
-    });
-    cont.appendChild(btn);
-  }
-}
-
-function obtenerRating(clave) {
-  return typeof estado[clave] === "number" ? estado[clave] : null;
-}
-
-/* ---------- Render de objetivos y técnicas ---------- */
-
-function tarjetaObjetivoHTML(o) {
-  const tecn = tecnicaPorId(o.idTecnica);
-  return "" +
-    '<li class="tarjeta objetivo-card" data-id="' + o.id + '">' +
-    '<h3>' + o.etiqueta + '</h3>' +
-    '<p><strong>Sugerido:</strong> ' + tecn.nombre + ' · ' + tecn.ritmo + '</p>' +
-    '<p><strong>Por qué:</strong> ' + o.porQue + '</p>' +
-    '<p><strong>Dosis:</strong> ' + o.dosis + '</p>' +
-    (o.avisoMedico ? '<p class="aviso-medico">⚠ Como complemento, no reemplaza el tratamiento: consultá con tu médico antes de tocar la medicación.</p>' : '') +
-    '<button class="boton principal elegir-objetivo" type="button">Elegir este objetivo</button>' +
-    '</li>';
-}
-
-function renderObjetivos() {
-  const cont = document.getElementById("objetivos-lista");
-  if (!cont) return;
-  cont.innerHTML = OBJETIVOS.map(tarjetaObjetivoHTML).join("");
-  cont.querySelectorAll(".elegir-objetivo").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const card = btn.closest(".objetivo-card");
-      const id = card.getAttribute("data-id");
-      elegirObjetivo(id);
-    });
-  });
-}
-
-function aplicarDosisYPostura(obj) {
-  const selDur = document.getElementById("select-duracion");
-  const selPost = document.getElementById("select-postura");
-  const rango = obj.dosis.match(/(\d+)\s*a\s*(\d+)\s*minutos/);
-  const simple = obj.dosis.match(/(\d+)\s*minutos/);
-  const minutos = rango ? (parseInt(rango[1], 10) + parseInt(rango[2], 10)) / 2 :
-    (simple ? parseInt(simple[1], 10) : 5);
-  if (selDur) selDur.value = String(duracionMasCercana(minutos));
-  if (selPost) selPost.value = obj.id === "dormir" || obj.id === "diafragmatica" ? "acostado" : "sentado";
-}
-
-function marcarObjetivo(id) {
-  const cont = document.getElementById("objetivos-lista");
-  if (!cont) return;
-  cont.querySelectorAll(".objetivo-card").forEach(function (card) {
-    card.classList.toggle("seleccionado", card.dataset.id === id);
-  });
-}
-
-function elegirObjetivo(id) {
-  estado.objetivo = objetivoPorId(id);
-  estado.tec = tecnicaPorId(estado.objetivo.idTecnica);
-  const selTec = document.getElementById("select-tecnica");
-  if (selTec) selTec.value = estado.tec.id;
-  aplicarDosisYPostura(estado.objetivo);
-  try { localStorage.setItem(OBJETIVO_GUARDADO, id); } catch (e) {}
-  estado.ratingAntes = null;
-  limpiarRating("rating-before");
-  marcarObjetivo(id);
-  mostrarPanel("check-before");
-  document.getElementById("entrenador").scrollIntoView({ behavior: "smooth" });
-}
-
-function tarjetaHTML(t) {
-  const pasos = t.pasos.map(function (p) { return "<li>" + p + "</li>"; }).join("");
-  return "" +
-    '<li class="tarjeta" data-id="' + t.id + '">' +
-    '<h3>' + t.nombre + '</h3>' +
-    '<p><strong>Para qué sirve:</strong> ' + t.paraQue + '</p>' +
-    '<p><strong>Pasos:</strong></p>' +
-    '<ol>' + pasos + '</ol>' +
-    '<p><strong>Ritmo:</strong> ' + t.ritmo + '</p>' +
-    '<p><strong>Duración:</strong> ' + t.duracion + '</p>' +
-    '<p><strong>Precauciones:</strong> ' + t.precauciones + '</p>' +
-    '<button class="boton principal practicar-tecnica" type="button">Practicar esta <span aria-hidden="true">→</span></button>' +
-    '</li>';
-}
-
-function renderTecnicas() {
-  const cont = document.getElementById("tecnicas-lista");
-  if (!cont) return;
-  cont.innerHTML = TECNICAS.map(tarjetaHTML).join("");
-  cont.querySelectorAll(".practicar-tecnica").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const card = btn.closest(".tarjeta");
-      const t = tecnicaPorId(card.dataset.id);
-      estado.tec = t;
-      estado.objetivo = null;
-      estado.ratingAntes = null;
-      limpiarRating("rating-before");
-      marcarObjetivo(null);
-      const selTec = document.getElementById("select-tecnica");
-      if (selTec) selTec.value = t.id;
-      const selPost = document.getElementById("select-postura");
-      if (selPost && (t.id === "para-dormir" || t.id === "diafragmatica")) selPost.value = "acostado";
-      if (t.id === "mapa") document.getElementById("select-duracion").value = "60000";
-      mostrarPanel("setup-panel");
-      document.getElementById("entrenador").scrollIntoView({ behavior: "smooth" });
-    });
-  });
-}
-
-function opcionHTML(valor, texto) {
-  return '<option value="' + valor + '">' + texto + "</option>";
-}
-
-function renderSelects() {
-  const selTecnica = document.getElementById("select-tecnica");
-  const selDur = document.getElementById("select-duracion");
-  const selPost = document.getElementById("select-postura");
-
-  if (selTecnica) {
-    selTecnica.innerHTML = TECNICAS.map(function (t) {
-      return opcionHTML(t.id, t.nombre);
-    }).join("");
-  }
-
-  if (selDur) {
-    selDur.innerHTML =
-      opcionHTML("60000", "1 minuto") +
-      opcionHTML("180000", "3 minutos") +
-      opcionHTML("300000", "5 minutos") +
-      opcionHTML("600000", "10 minutos");
-  }
-
-  if (selPost) {
-    selPost.innerHTML =
-      opcionHTML("sentado", "Sentado") +
-      opcionHTML("acostado", "Acostado");
-  }
-
-  /* Volumen sliders -> outputs */
-  ["vol-voz", "vol-ambiente"].forEach(function (id) {
-    const inp = document.getElementById(id);
-    const out = document.getElementById("out-" + id.split("-")[1]);
-    if (inp && out) {
-      out.textContent = inp.value + "%";
-      inp.addEventListener("input", function () { out.textContent = inp.value + "%"; });
-    }
-  });
-}
-
-/* ---------- Ayuda (mantenida por compatibilidad, vacía) ---------- */
-
-/* ---------- Arranque ---------- */
-
-function initEntrenador() {
-  if (!els.btnIniciar || !els.btnDetener) return;
-
-  crearRating("rating-before", "ratingAntes");
-  crearRating("rating-after", "ratingDespues");
-
-  const selVoz = document.getElementById("select-voz");
-  if (selVoz) {
-    let guardada = "";
-    try { guardada = localStorage.getItem(VOZ_GUARDADA) || ""; } catch (e) {}
-    if (NOMBRES_VOZ[guardada]) selVoz.value = guardada;
-    selVoz.addEventListener("change", function () {
-      try { localStorage.setItem(VOZ_GUARDADA, selVoz.value); } catch (e) {}
-    });
-  }
-
-  const btnProbar = document.getElementById("btn-probar-voz");
-  if (btnProbar) {
-    btnProbar.addEventListener("click", function () {
-      hablar("Hola… soy tu guía de respiración. Vamos a respirar juntos, con calma. Inhalá lento por la nariz… y exhalá despacio por la boca…", true);
-    });
-  }
-
-  const checkAmbiente = document.getElementById("check-ambiente");
-  if (checkAmbiente) {
-    checkAmbiente.addEventListener("change", function () {
-      if (!checkAmbiente.checked) {
-        detenerAmbiente();
-      } else if (estado.corriendo) {
-        iniciarAmbiente();
-      }
-    });
-  }
-
-  const volVoz = document.getElementById("vol-voz");
-  if (volVoz) {
-    volVoz.addEventListener("input", function () {
-      if (vozAudio) vozAudio.volume = parseInt(volVoz.value, 10) / 100;
-    });
-  }
-
-  els.btnIniciar.addEventListener("click", function () {
-    /* Validar antes: rating antes obligatorio? No, opcional. Empezar sesión. */
-    iniciarSesion();
-  });
-
-  const btnDetenerSetup = document.getElementById("btn-detener-setup");
-  if (btnDetenerSetup) {
-    btnDetenerSetup.style.display = "none";
-  }
-
-  els.btnPausar.addEventListener("click", function () { togglePausa(); });
-
-  els.btnDetener.addEventListener("click", function () { detener(false); });
-
-  const btnCerrar = document.getElementById("btn-cerrar-sesion");
-  if (btnCerrar) {
-    btnCerrar.addEventListener("click", function () {
-      /* Guardar seguimiento en el dispositivo. */
-      var registro = {
-        objetivo: estado.objetivo ? estado.objetivo.id : "",
-        tecnica: estado.tec ? estado.tec.id : "",
-        ratingAntes: estado.ratingAntes,
-        ratingDespues: obtenerRating("ratingDespues"),
-        fecha: new Date().toISOString()
-      };
-      try {
-        var previos = JSON.parse(localStorage.getItem("respiracion:sesiones") || "[]");
-        previos.push(registro);
-        localStorage.setItem("respiracion:sesiones", JSON.stringify(previos));
-      } catch (e) {}
-      mostrarPanel("setup-panel");
-      estado.ratingDespues = null;
-      limpiarRating("rating-after");
-    });
-  }
-
-  const btnEmpezar = document.getElementById("btn-empezar-sesion");
-  if (btnEmpezar) {
-    btnEmpezar.addEventListener("click", function () {
-      estado.ratingAntes = obtenerRating("ratingAntes");
-      mostrarPanel("setup-panel");
-    });
-  }
-
-  const selTecnica = document.getElementById("select-tecnica");
-  if (selTecnica) {
-    selTecnica.addEventListener("change", function () {
-      var habiaCorriendo = estado.corriendo;
-      if (habiaCorriendo) detener(true);
-      estado.tec = tecnicaActual();
-      if (habiaCorriendo) iniciarSesion();
-    });
-  }
-
-  renderSelects();
-
-  /* Cargar objetivo y técnica guardados. */
+/* ============================ Preferencias ============================ */
+function guardarPreferencias() {
   try {
-    var guardado = localStorage.getItem(OBJETIVO_GUARDADO);
-    if (guardado) {
-      var obj = objetivoPorId(guardado);
-      if (obj) {
-        estado.objetivo = obj;
-        estado.tec = tecnicaPorId(obj.idTecnica);
-        var st = document.getElementById("select-tecnica");
-        if (st) st.value = obj.idTecnica;
-        aplicarDosisYPostura(obj);
-      }
-    } else {
-      estado.tec = tecnicaPorId(localStorage.getItem(TECNICA_GUARDADA) || TECNICAS[0].id);
-    }
-  } catch (e) { estado.tec = TECNICAS[0]; }
-  if (els.selTecnica && estado.tec) els.selTecnica.value = estado.tec.id;
-
-  marcarObjetivo(estado.objetivo ? estado.objetivo.id : null);
-
-  if (els.selTecnica && estado.tec && estado.tec.fases.length > 1) {
-    precargarFrase(0, 0);
-    precargarFrase(1, 0);
-  }
-
-  const notaInicial = document.getElementById("nota-voz");
-  if (notaInicial && !vozHabilitada()) {
-    notaInicial.textContent = "La voz guiada no está disponible en la versión publicada; sí al correrlo local con server.py.";
-  }
-
-  els.faseTexto.textContent = "Listo";
-  mostrarPanel("check-before");
+    localStorage.setItem("zefir:prefs", JSON.stringify({
+      voz: $("select-voz").value,
+      volVoz: $("vol-voz").value,
+      volAmb: $("vol-ambiente").value,
+      ambiente: $("check-ambiente").checked,
+      tonos: $("check-tonos").checked,
+      ojos: $("check-ojos").checked
+    }));
+  } catch (e) {}
+}
+function cargarPreferencias() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem("zefir:prefs") || "null"); } catch (e) {}
+  if (!p) return;
+  if (p.voz) $("select-voz").value = p.voz;
+  if (p.volVoz) $("vol-voz").value = p.volVoz;
+  if (p.volAmb) $("vol-ambiente").value = p.volAmb;
+  if (typeof p.ambiente === "boolean") $("check-ambiente").checked = p.ambiente;
+  if (typeof p.tonos === "boolean") $("check-tonos").checked = p.tonos;
+  if (typeof p.ojos === "boolean") $("check-ojos").checked = p.ojos;
 }
 
-renderObjetivos();
-renderTecnicas();
-initEntrenador();
+/* ============================ Init ============================ */
+function init() {
+  cargarPreferencias();
+  renderAtajos();
+  renderTabs();
+  renderTarjetas();
+  configurarCarrusel();
+  renderListaTecnica();
+
+  const pillsDur = $("pills-duracion");
+  [1, 3, 5, 10].forEach(function (min) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill";
+    b.dataset.min = min;
+    b.textContent = min + " min";
+    b.addEventListener("click", function () {
+      estado.duracionMin = min;
+      actualizarPillsDuracion();
+    });
+    pillsDur.appendChild(b);
+  });
+
+  const pillsPost = $("pills-postura");
+  [["sentado", "Sentado"], ["acostado", "Acostado"]].forEach(function (par) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (estado.postura === par[0] ? " activo" : "");
+    b.dataset.postura = par[0];
+    b.textContent = par[1];
+    b.addEventListener("click", function () {
+      estado.postura = par[0];
+      Array.from(pillsPost.children).forEach(function (x) { x.classList.toggle("activo", x === b); });
+      actualizarSelector();
+    });
+    pillsPost.appendChild(b);
+  });
+
+  $("btn-tecnica").addEventListener("click", function () {
+    if ($("lista-tecnica").classList.contains("hidden")) abrirListaTecnica(); else cerrarListaTecnica();
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".campo-tecnica")) cerrarListaTecnica();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { cerrarListaTecnica(); if (!$("modal-tecnica").classList.contains("hidden")) cerrarModal(); }
+  });
+
+  document.addEventListener("click", function (e) {
+    const practicar = e.target.closest("[data-practicar]");
+    if (practicar) {
+      e.preventDefault();
+      seleccionarPractica(practicar.dataset.practicar);
+      iniciarSesion();
+      return;
+    }
+    const como = e.target.closest("[data-como]");
+    if (como) { e.preventDefault(); abrirModal(como.dataset.como); return; }
+    if (e.target.closest("[data-cerrar-modal]")) cerrarModal();
+    const tab = e.target.closest("[data-tab]");
+    if (tab) {
+      estado.tab = tab.dataset.tab;
+      renderTabs();
+      renderTarjetas();
+    }
+  });
+
+  $("modal-practicar").addEventListener("click", function () {
+    const id = modalPracticaId;
+    cerrarModal();
+    if (id) { seleccionarPractica(id); iniciarSesion(); }
+  });
+
+  $("btn-iniciar").addEventListener("click", iniciarSesion);
+  $("btn-pausar").addEventListener("click", pausarSesion);
+  $("btn-detener").addEventListener("click", function () { finalizarSesion(false); });
+  $("btn-siguiente-paso").addEventListener("click", siguientePasoManual);
+  $("btn-marcar").addEventListener("click", function () {
+    if (estado.cronoCorriendo) detenerCrono(true);
+    else iniciarCrono();
+  });
+  $("btn-reiniciar-crono").addEventListener("click", reiniciarCrono);
+  $("btn-repetir").addEventListener("click", function () { $("resumen").classList.add("hidden"); iniciarSesion(); });
+  $("btn-elegir-otra").addEventListener("click", function () {
+    cerrarSesion();
+    document.getElementById("biblioteca").scrollIntoView({ behavior: "smooth" });
+  });
+  $("btn-cerrar-sesion").addEventListener("click", cerrarSesion);
+
+  $("btn-probar-voz").addEventListener("click", function () {
+    crearAmbiente();
+    reproducirCue("muestra", true);
+  });
+
+  ["check-voz", "select-voz", "vol-voz", "vol-ambiente", "check-ambiente", "check-tonos", "check-ojos"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      guardarPreferencias();
+      if (id === "check-voz" || id === "select-voz") precargarVoz();
+      if (id === "check-ojos" && estado.corriente) document.body.classList.toggle("ojos-cerrados", $("check-ojos").checked);
+    });
+  });
+
+  document.addEventListener("pointermove", revelarControles);
+  document.addEventListener("touchstart", revelarControles, { passive: true });
+  let revelarTimer = null;
+  function revelarControles() {
+    if (!document.body.classList.contains("ojos-cerrados")) return;
+    document.body.classList.add("revelar");
+    clearTimeout(revelarTimer);
+    revelarTimer = setTimeout(function () { document.body.classList.remove("revelar"); }, 2600);
+  }
+
+  seleccionarPractica(estado.practica.id);
+  precargarVoz();
+}
+
+document.addEventListener("DOMContentLoaded", init);
