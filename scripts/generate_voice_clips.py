@@ -21,13 +21,14 @@ VOCES = {
 }
 
 CLIPS = {
-    "inhala": "Inhalá",
-    "un_poco_mas": "Un poco más",
-    "sostene": "Sostené",
-    "exhala": "Exhalá",
-    "cambia": "Cambiá de lado",
-    "normal": "Respirá normal",
-    "fin": "Sesión terminada",
+    "inicio": "Vamos a empezar. Acomodate y seguí la guía.",
+    "inhala": "Inhalá por la nariz, suave.",
+    "un_poco_mas": "Un poco más.",
+    "sostene": "Sostené el aire, sin forzar.",
+    "exhala": "Exhalá despacio, soltá los hombros.",
+    "cambia": "Cambiá de lado, con calma.",
+    "normal": "Respirá normal, sin apuro.",
+    "fin": "Sesión terminada. Tomate un momento.",
     "muestra": "Inhalá suave por la nariz, exhalá lento y sin forzar.",
 }
 
@@ -53,7 +54,7 @@ async def generar_voz(voz_id, voz_servicio, forzar):
         if archivo.exists() and archivo.stat().st_size > 0 and not forzar:
             print("existe", archivo.relative_to(RAIZ))
             continue
-        opciones = {"rate": "-8%"}
+        opciones = {"rate": "-12%"}
         proxy = proxy_entorno()
         if proxy:
             opciones["proxy"] = proxy

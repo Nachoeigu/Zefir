@@ -1,8 +1,8 @@
-const CACHE_NAME = "zefir-v11";
+const CACHE_NAME = "zefir-v13";
 
 const VOCES = ["elena", "tomas"];
 const CLIPS = [
-  "inhala.mp3", "un_poco_mas.mp3", "sostene.mp3", "exhala.mp3",
+  "inicio.mp3", "inhala.mp3", "un_poco_mas.mp3", "sostene.mp3", "exhala.mp3",
   "cambia.mp3", "normal.mp3", "fin.mp3", "muestra.mp3"
 ];
 const AUDIO = [];
@@ -13,8 +13,8 @@ VOCES.forEach(function (voz) {
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=14",
-  "./app.js?v=13",
+  "./styles.css?v=15",
+  "./app.js?v=15",
   "./manifest.json"
 ];
 const PRECACHE = APP_SHELL.concat(AUDIO);

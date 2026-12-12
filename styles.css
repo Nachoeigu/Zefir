@@ -194,7 +194,7 @@ section { scroll-margin-top: calc(var(--header-h) + 18px); }
   cursor: grab; scrollbar-width: thin; scrollbar-color: rgba(28, 46, 40, 0.25) transparent;
   -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
 }
-.carrusel-track.dragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; }
+.carrusel-track.dragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; user-select: none; }
 .carrusel-track::-webkit-scrollbar { height: 7px; }
 .carrusel-track::-webkit-scrollbar-track { background: transparent; }
 .carrusel-track::-webkit-scrollbar-thumb { background: rgba(28, 46, 40, 0.22); border-radius: 99px; }

@@ -321,6 +321,24 @@ function practicaPorId(id) {
   return PRACTICAS.filter(function (x) { return x.id === id; })[0] || PRACTICAS[0];
 }
 
+const DURACION_TARJETA = {
+  suspiro: "2–3 min",
+  resonante: "5 min",
+  exhalacion: "5–10 min",
+  "478": "3–5 min",
+  cuadrada: "5 min",
+  "calma-alerta": "5 min",
+  zumbido: "3–5 min",
+  diafragmatica: "5 min",
+  "tres-fases": "5 min",
+  conteo: "5 min",
+  atencion: "5–10 min",
+  alterna: "3–5 min",
+  descongestion: "2–3 min",
+  "pausa-control": "1 min",
+  movimiento: "5 min"
+};
+
 /* ============================ Estado ============================ */
 const estado = {
   practica: PRACTICAS[0],
@@ -348,6 +366,7 @@ const estado = {
 /* ============================ Audio ============================ */
 const AUDIO_DIR = "assets/audio/voices/";
 const CLIPS = {
+  inicio: "inicio.mp3",
   inhala: "inhala.mp3",
   un_poco_mas: "un_poco_mas.mp3",
   sostene: "sostene.mp3",
@@ -581,7 +600,7 @@ function tarjetaHTML(practica) {
     '<div class="tarjeta-top"><span class="tag-cat">' + CATEGORIAS[practica.categoria] + '</span>' + badge + '</div>' +
     '<h3>' + practica.nombre + '</h3>' +
     '<p class="tarjeta-resumen">' + practica.resumen + '</p>' +
-    '<p class="tarjeta-ritmo">' + practica.ritmo + '</p>' +
+    '<p class="tarjeta-ritmo">' + (DURACION_TARJETA[practica.id] || "") + '</p>' +
     '<div class="tarjeta-acciones">' +
       '<button class="boton principal sm" type="button" data-practicar="' + practica.id + '">Practicar</button>' +
       '<button class="link-como" type="button" data-como="' + practica.id + '">Cómo se hace</button>' +
@@ -653,13 +672,15 @@ function configurarCarrusel() {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     down = true; movido = false; startX = e.clientX; startLeft = track.scrollLeft;
     track.classList.add("dragging");
-    try { track.setPointerCapture(e.pointerId); } catch (err) {}
   });
-  track.addEventListener("pointermove", function (e) {
+  window.addEventListener("pointermove", function (e) {
     if (!down) return;
     const dx = e.clientX - startX;
     if (Math.abs(dx) > 6) movido = true;
-    if (movido) track.scrollLeft = startLeft - dx;
+    if (movido) {
+      track.scrollLeft = startLeft - dx;
+      if (e.cancelable) e.preventDefault();
+    }
   });
   function soltar() {
     if (!down) return;
@@ -667,8 +688,8 @@ function configurarCarrusel() {
     track.classList.remove("dragging");
     setTimeout(function () { movido = false; }, 250);
   }
-  track.addEventListener("pointerup", soltar);
-  track.addEventListener("pointercancel", soltar);
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
   track.addEventListener("click", function (e) {
     if (movido) { e.preventDefault(); e.stopPropagation(); movido = false; }
   }, true);
@@ -838,6 +859,7 @@ function iniciarSesion() {
   estado.cronoFinalizado = false;
   estado.cronoValor = 0;
   estado.ultimoMinuto = 0;
+  estado.cueSilencioHasta = 0;
 
   const fases = fasesDe(practica, estado.varianteIdx);
   estado.faseRestanteMs = fases.length ? fases[0].seg * 1000 : 0;
@@ -887,13 +909,15 @@ function iniciarSesion() {
 
   iniciarAmbiente();
   solicitarWakeLock();
-  if (estado.tipo !== "crono") aplicarFase(true);
+  reproducirCue("inicio");
+  estado.cueSilencioHasta = Date.now() + 5300;
+  if (estado.tipo !== "crono") aplicarFase();
   else $("fase-detalle").textContent = "Exhalá suave, tocá Empezar y marcá cuando aparezca la primera gana de respirar.";
 
   estado.timer = setInterval(tick, 100);
 }
 
-function aplicarFase(primera) {
+function aplicarFase() {
   const fases = fasesDe(estado.practica, estado.varianteIdx);
   if (!fases.length) return;
   const f = fases[estado.faseIdx];
@@ -917,13 +941,8 @@ function aplicarFase(primera) {
   }
 
   $("fase-detalle").textContent = textoFase(f);
-  if (estado.ultimoMinuto === 0 && estado.tipo !== "crono") { /* marca de inicio */ }
-  if (!primera) {
-    reproducirCue(f.audio);
-    animarSonidoFase(f);
-  } else {
-    reproducirCue(f.audio);
-  }
+  animarSonidoFase(f);
+  if (Date.now() >= estado.cueSilencioHasta) reproducirCue(f.audio);
 }
 
 function textoFase(f) {
@@ -971,7 +990,7 @@ function avanzarFase() {
   }
   const f = fases[estado.faseIdx];
   estado.faseRestanteMs = f.seg * 1000;
-  aplicarFase(false);
+  aplicarFase();
 }
 
 function tick() {
