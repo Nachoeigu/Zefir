@@ -784,6 +784,15 @@ function actualizarPillsDuracion() {
 /* ============================ Modal ============================ */
 let modalPracticaId = null;
 
+function fondoInerte(activo) {
+  ["main", "topbar"].forEach(function (id) {
+    const el = $(id);
+    if (el) el.inert = activo;
+  });
+  const footer = document.querySelector("footer");
+  if (footer) footer.inert = activo;
+}
+
 function abrirModal(id) {
   const practica = practicaPorId(id);
   modalPracticaId = id;
@@ -797,12 +806,14 @@ function abrirModal(id) {
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
+  fondoInerte(true);
   $("modal-practicar").focus();
 }
 function cerrarModal() {
   $("modal-tecnica").classList.add("hidden");
   $("modal-tecnica").setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
+  if (!estado.corriente) fondoInerte(false);
 }
 
 /* ============================ Sesión ============================ */
@@ -838,6 +849,7 @@ function iniciarSesion() {
   $("resumen").classList.add("hidden");
   document.body.classList.add("en-sesion");
   document.body.classList.toggle("ojos-cerrados", $("check-ojos").checked);
+  fondoInerte(true);
   $("btn-pausar").textContent = "Pausar";
 
   if (estado.tipo === "alterna") mostrarStage("guia-nasal");
@@ -1054,6 +1066,7 @@ function cerrarSesion() {
   $("sesion").setAttribute("aria-hidden", "true");
   $("resumen").classList.add("hidden");
   document.body.classList.remove("en-sesion", "ojos-cerrados", "revelar");
+  fondoInerte(false);
   $("circulo").classList.remove("libre");
 }
 

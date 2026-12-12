@@ -1,4 +1,4 @@
-const CACHE_NAME = "zefir-v10";
+const CACHE_NAME = "zefir-v11";
 
 const VOCES = ["elena", "tomas"];
 const CLIPS = [
@@ -14,7 +14,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=14",
-  "./app.js?v=12",
+  "./app.js?v=13",
   "./manifest.json"
 ];
 const PRECACHE = APP_SHELL.concat(AUDIO);
