@@ -57,6 +57,8 @@ def listar_clips(datos, voz, solo=None):
         out.append(("comun", k + ".mp3", c[k], "largo", k))
     for n, texto in sorted((c.get("numeros") or {}).items(), key=lambda kv: int(kv[0])):
         out.append(("comun", "n_%s.mp3" % n, texto, "numero", "numero"))
+    for cue, texto in (c.get("palabras") or {}).items():
+        out.append(("comun", "w_%s.mp3" % cue, texto, "numero", "palabra"))
     fases("comun", c["fases"])
     for clave, porvoz in datos["practicas"].items():
         if solo and clave != solo and not clave.startswith(solo + "-"):

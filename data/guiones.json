@@ -4,7 +4,8 @@
     "Fuente única de los guiones de voz. generate_voice_clips.py lee este archivo para crear los mp3 y app.js lo lee para saber qué frase decir y cuándo.",
     "completo = frases de los primeros ciclos; breve = el resto de la sesión (la voz se va adelgazando). Una frase por línea de la lista; se rotan sin repetir la anterior.",
     "checkins: frases que se dicen a lo largo de la sesión (en orden). Si son objetos {ciclo, texto}, se dicen al empezar esa ronda.",
-    "Mantené las frases de fase cortas: tienen que terminar antes de que empiece la fase siguiente (validar_guiones.py lo chequea)."
+    "Mantené las frases de fase cortas: tienen que terminar antes de que empiece la fase siguiente (validar_guiones.py lo chequea).",
+    "comun.<voz>.palabras: la palabra que abre cada fase cuando el conteo está activo (clip w_<cue>.mp3). Una fase sin palabra no se cuenta (p. ej. d_tapa, que se corta con la primera gana de aire). sin_conteo: true apaga el conteo en una técnica."
   ],
   "voces": {
     "elena": {
@@ -37,6 +38,19 @@
         "8": "ocho",
         "9": "nueve",
         "10": "diez"
+      },
+      "palabras": {
+        "inhala": "Inhalá.",
+        "exhala": "Exhalá.",
+        "sostene": "Sostené.",
+        "pausa": "Pausa.",
+        "zumba": "Zumbá.",
+        "inhala_izq": "Inhalá, izquierda.",
+        "exhala_der": "Exhalá, derecha.",
+        "inhala_der": "Inhalá, derecha.",
+        "exhala_izq": "Exhalá, izquierda.",
+        "d_exhala": "Exhalá.",
+        "d_inhala": "Inhalá."
       },
       "fases": {
         "inhala": {
@@ -105,6 +119,19 @@
         "8": "ocho",
         "9": "nueve",
         "10": "diez"
+      },
+      "palabras": {
+        "inhala": "Inhalá.",
+        "exhala": "Exhalá.",
+        "sostene": "Sostené.",
+        "pausa": "Pausa.",
+        "zumba": "Zumbá.",
+        "inhala_izq": "Inhalá, izquierda.",
+        "exhala_der": "Exhalá, derecha.",
+        "inhala_der": "Inhalá, derecha.",
+        "exhala_izq": "Exhalá, izquierda.",
+        "d_exhala": "Exhalá.",
+        "d_inhala": "Inhalá."
       },
       "fases": {
         "inhala": {
@@ -753,7 +780,8 @@
           "Cuerpo largo, hombros sueltos."
         ],
         "ultimos": "Unas exhalaciones más.",
-        "cierre": "Listo. Respirá normal y notá si el aire sale ahora con más facilidad."
+        "cierre": "Listo. Respirá normal y notá si el aire sale ahora con más facilidad.",
+        "sin_conteo": true
       },
       "tomas": {
         "intro": "Coordinación por conteo. Inhalás corto por la nariz y exhalás contando en voz baja, uno, dos, tres, hasta que se termine el aire. Contar evita que el aire salga de golpe. No fuerces el final: vaciá solo hasta donde sea cómodo. Si te falta aire, acortá la exhalación.",
@@ -790,7 +818,8 @@
           "Espalda larga, hombros sueltos."
         ],
         "ultimos": "Unas exhalaciones más y terminamos.",
-        "cierre": "Terminamos. Respirá normal y fijate si el aire sale con más facilidad."
+        "cierre": "Terminamos. Respirá normal y fijate si el aire sale con más facilidad.",
+        "sin_conteo": true
       }
     },
     "atencion": {
