@@ -67,6 +67,8 @@ def listar_clips(datos, voz, solo=None):
             continue
         sc = porvoz[voz]
         out.append((clave, "intro.mp3", sc["intro"], "largo", "intro"))
+        if sc.get("intros", {}).get("breve"):
+            out.append((clave, "intro_breve.mp3", sc["intros"]["breve"], "largo", "intro_breve"))
         fases(clave, sc.get("fases", {}))
         for i, ci in enumerate(sc.get("checkins", []), 1):
             t = ci["texto"] if isinstance(ci, dict) else ci

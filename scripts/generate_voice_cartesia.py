@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera los clips de voz de Zefir con Cartesia Sonic (voces argentinas).
 
-Lee data/guiones.json y deja los mp3 en assets/audio/voices_cartesia/<voz>/.
+Lee data/guiones.json y deja los mp3 en assets/audio/voices/<voz>/.
 Usa la pasarela de la bóveda (CARTESIA_KEY_BASE_URL): la clave no se ve acá.
 
 Uso:
@@ -21,16 +21,17 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-SALIDA = RAIZ / "assets" / "audio" / "voices_cartesia"
+SALIDA = RAIZ / "assets" / "audio" / "voices"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validar_guiones as vg  # noqa: E402
 import generate_voice_clips as eg  # noqa: E402
 
 MODELO = "sonic-3.6"
 VERSION = "2026-08-14"
-VEL_LARGO = 0.75
+VEL_LARGO = 0.88
 VEL_CUE = 0.9
-VEL_ACCION = 1.15
+VEL_ACCION = 0.9
+VEL_NUM = 0.92
 
 
 def base_url():
@@ -47,7 +48,7 @@ def abrir_json(req):
 
 
 def sintetizar(texto, cfg, tipo, destino, estado):
-    velocidad = VEL_CUE if tipo == "cue" else (VEL_ACCION if tipo == "palabra" else VEL_LARGO)
+    velocidad = {"cue": VEL_CUE, "palabra": VEL_ACCION, "numero": VEL_NUM}.get(tipo, VEL_LARGO)
     cuerpo = {
         "model_id": MODELO,
         "transcript": texto,
@@ -95,6 +96,7 @@ def main():
     ap.add_argument("--solo")
     ap.add_argument("--palabras", action="store_true", help="solo las palabras de acción/conteo")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--rehacer", default="", help="archivos o prefijos separados por coma a regenerar (ej. n_,w_hito_,intro_breve)")
     ap.add_argument("--sin-recorte", action="store_true")
     ap.add_argument("--listar", action="store_true")
     ap.add_argument("--max-caracteres", type=int, default=19900)
@@ -121,10 +123,12 @@ def main():
         clips = eg.listar_clips(datos, voz, args.solo)
         if args.palabras:
             clips = [c for c in clips if c[3] == "palabra"]
+        rehacer = [x.strip() for x in args.rehacer.split(",") if x.strip()]
         pendientes = []
         for carpeta, archivo, texto, tipo, cue in clips:
             destino = SALIDA / voz / carpeta / archivo
-            if args.force or not destino.exists():
+            pedido = any(x in (carpeta + "/" + archivo) for x in rehacer)
+            if args.force or pedido or not destino.exists():
                 pendientes.append((carpeta, archivo, texto, tipo, cue, destino))
         print("%s: %d clips (%d por generar), %d caracteres pendientes" %
               (voz, len(clips), len(pendientes), sum(len(p[2]) for p in pendientes)))

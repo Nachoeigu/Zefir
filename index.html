@@ -161,7 +161,97 @@
 
             <div class="personalizar-bloque audio-bloque">
               <div class="audio-fila">
-                <label class="check" for="check-voz"><input type="checkbox" id="check-voz" checked><span class="switch" aria-hidden="true"></span>Voz guiada</label>
+                <label class="campo-inline" for="select-guia">Modo de guía</label>
+                <div class="audio-controles">
+                  <select id="select-guia" aria-label="Modo de guía">
+                    <option value="esencial_conteo" selected>Esencial + conteo</option>
+                    <option value="esencial">Esencial, sin conteo</option>
+                    <option value="guiado">Guiado, con frases</option>
+                    <option value="tonos">Solo tonos, sin voz</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-intro">Intro de audio</label>
+                <div class="audio-controles">
+                  <select id="select-intro" aria-label="Intro de audio">
+                    <option value="directo" selected>Directo al ejercicio</option>
+                    <option value="breve">Breve: postura</option>
+                    <option value="completa">Explicación completa</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-retencion">Palabra de retención</label>
+                <div class="audio-controles">
+                  <select id="select-retencion" aria-label="Palabra de retención">
+                    <option value="sostene" selected>Sostené</option>
+                    <option value="contene">Contené</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-conteo-direccion">Conteo</label>
+                <div class="audio-controles">
+                  <select id="select-conteo-direccion" aria-label="Dirección del conteo">
+                    <option value="regresivo" selected>Regresivo</option>
+                    <option value="ascendente">Ascendente</option>
+                    <option value="apagado">Apagado</option>
+                  </select>
+                  <select id="select-conteo-cadencia" aria-label="Cadencia del conteo">
+                    <option value="espaciado" selected>Espaciado</option>
+                    <option value="cada_segundo">Cada segundo</option>
+                    <option value="ultimos_3">Últimos 3 s</option>
+                    <option value="pulso">Pulso</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-checkins">Check-ins</label>
+                <div class="audio-controles">
+                  <select id="select-checkins" aria-label="Check-ins">
+                    <option value="off" selected>Desactivados</option>
+                    <option value="final">Solo aviso final y cierre</option>
+                    <option value="on">Activados</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-ruta-hablada">Nombrar la ruta</label>
+                <div class="audio-controles">
+                  <select id="select-ruta-hablada" aria-label="Nombrar la ruta">
+                    <option value="inicio" selected>Solo al empezar</option>
+                    <option value="siempre">En cada ciclo</option>
+                    <option value="nunca">Nunca</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-ambiente">Ambiente</label>
+                <div class="audio-controles">
+                  <select id="select-ambiente" aria-label="Sonido ambiente">
+                    <option value="lluvia" selected>Lluvia suave</option>
+                    <option value="viento">Viento</option>
+                    <option value="drone">Drone grave</option>
+                    <option value="silencio">Silencio</option>
+                  </select>
+                  <label class="vol-inline">Vol <input type="range" id="vol-ambiente" min="0" max="100" value="50" aria-label="Volumen del ambiente"></label>
+                </div>
+              </div>
+
+              <div class="audio-fila">
+                <label class="check" for="check-ambiente"><input type="checkbox" id="check-ambiente" checked><span class="switch" aria-hidden="true"></span>Sonido ambiente</label>
+                <label class="vol-inline">Tonos <input type="range" id="vol-tonos" min="0" max="100" value="75" aria-label="Volumen de los tonos"></label>
+              </div>
+
+              <div class="audio-fila">
+                <label class="campo-inline" for="select-voz">Voz</label>
                 <div class="audio-controles">
                   <select id="select-voz" aria-label="Voz guiada">
                     <option value="elena">Micaela (Argentina)</option>
@@ -171,37 +261,11 @@
                   <button id="btn-probar-voz" class="boton ghost-sm" type="button">Probar</button>
                 </div>
               </div>
-
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-guia">Cuánto te guía la voz</label>
-                <div class="audio-controles">
-                  <select id="select-guia" aria-label="Cuánto te guía la voz">
-                    <option value="equilibrada">Equilibrada</option>
-                    <option value="acompanada">Acompañada: todas las indicaciones</option>
-                    <option value="minima">Mínima: intro, check-ins y cierre</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <label class="check" for="check-frases"><input type="checkbox" id="check-frases"><span class="switch" aria-hidden="true"></span>Frases entre indicaciones</label>
-                <span class="audio-hint">Apagado: solo la acción, la ruta y el conteo.</span>
-              </div>
-
-              <div class="audio-fila">
-                <label class="check" for="check-tonos"><input type="checkbox" id="check-tonos"><span class="switch" aria-hidden="true"></span>Tonos suaves</label>
-                <span class="audio-hint">Campanas para inhalar, sostener y exhalar. Sin voz.</span>
-              </div>
-
-              <div class="audio-fila">
-                <label class="check" for="check-ambiente"><input type="checkbox" id="check-ambiente" checked><span class="switch" aria-hidden="true"></span>Sonido ambiente</label>
-                <label class="vol-inline">Vol <input type="range" id="vol-ambiente" min="0" max="100" value="50" aria-label="Volumen del ambiente"></label>
-              </div>
             </div>
 
             <div class="personalizar-bloque opciones-bloque">
-              <label class="check" for="check-nariz"><input type="checkbox" id="check-nariz"><span class="switch" aria-hidden="true"></span>Exhalar por la nariz</label>
-              <label class="check" for="check-contar"><input type="checkbox" id="check-contar" checked><span class="switch" aria-hidden="true"></span>Contar los segundos en voz alta</label>
+              <label class="check" for="check-nariz"><input type="checkbox" id="check-nariz" checked><span class="switch" aria-hidden="true"></span>Exhalar por la nariz</label>
+              <span class="audio-hint" id="ruta-fija">Elegí la salida: nariz o boca.</span>
               <label class="check" for="check-ojos"><input type="checkbox" id="check-ojos"><span class="switch" aria-hidden="true"></span>Ojos cerrados (pantalla más oscura)</label>
             </div>
           </div>
@@ -375,6 +439,6 @@
       });
     }
   </script>
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

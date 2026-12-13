@@ -33,7 +33,7 @@ const out={};
 for(const x of m.exports.PRACTICAS){
   const vs=x.variantes?x.variantes.map(v=>[v.id,v.fases]):[[null,x.fases||[]]];
   for(const [vid,fases] of vs){
-    out[vid?x.id+"-"+vid:x.id]={base:x.id,tipo:x.tipo,fases:fases.map(f=>({seg:f.seg,cue:("cue" in f)?f.cue:(f.audio||null)}))};
+    out[vid?x.id+"-"+vid:x.id]={base:x.id,tipo:x.tipo,ruta:x.rutaExhala,fases:fases.map(f=>({seg:f.seg,cue:("cue" in f)?f.cue:(f.audio||null),ruta:f.ruta||null,contar:f.contar!==false,etiqueta:f.etiqueta}))};
   }
 }
 process.stdout.write(JSON.stringify(out));
@@ -88,7 +88,7 @@ def presupuestos(fases_dump, practicas):
         fases = info["fases"]
         for i, f in enumerate(fases):
             cue = f["cue"]
-            if not cue:
+            if not cue or f["seg"] < 3:
                 continue
             ventana = f["seg"]
             j = i + 1
@@ -113,7 +113,13 @@ def limites_de_pools(datos, pres):
 
 
 def pool_de(practica_guion, cue, comun_voz):
-    return (practica_guion.get("fases", {}).get(cue)) or comun_voz["fases"].get(cue)
+    pool = (practica_guion.get("fases", {}).get(cue)) or comun_voz["fases"].get(cue)
+    if pool:
+        return pool
+    palabras = comun_voz.get("palabras", {}).get(cue)
+    if palabras:
+        return {"completo": palabras if isinstance(palabras, list) else [palabras], "breve": []}
+    return None
 
 
 def main():
@@ -150,12 +156,38 @@ def main():
             e = estimar(sc["intro"])
             if e > MAX_INTRO:
                 avisos.append("%s/%s: intro de ~%.0f s (más de %d s)" % (g, voz, e, MAX_INTRO))
+            if sc.get("intros", {}).get("breve"):
+                eb = estimar(sc["intros"]["breve"])
+                if eb > 12:
+                    errores.append("%s/%s: intro breve de ~%.1f s (más de 12 s)" % (g, voz, eb))
             for c in sc.get("checkins", []):
                 t = c["texto"] if isinstance(c, dict) else c
                 if estimar(t) > MAX_CHECKIN:
                     errores.append("%s/%s: check-in de ~%.1f s «%s»" % (g, voz, estimar(t), t))
             if "cierre" not in sc:
                 avisos.append("%s/%s: sin cierre (usa el común)" % (g, voz))
+
+    for voz in ("elena", "tomas"):
+        palabras = comun[voz].get("palabras", {})
+        if palabras.get("hito_baja") != ["Inhalá, bajá."]:
+            errores.append("comun/%s: hito_baja debe ser «Inhalá, bajá.»" % voz)
+        for k in ("inhala", "exhala", "otra", "tapa", "recupera", "cambia", "contene"):
+            if k not in palabras:
+                errores.append("comun/%s: falta palabras.%s" % (voz, k))
+        for k in ("Aspirá.", "Aire.", "Adentro.", "Suave.", "Parejo.", "Vacío.", "Baja.", "Hacia abajo."):
+            for cue, arr in palabras.items():
+                vals = arr if isinstance(arr, list) else [arr]
+                if k in vals:
+                    avisos.append("comun/%s/%s: frase ambigua «%s»" % (voz, cue, k))
+
+    if fases_dump:
+        for clave_v, info in fases_dump.items():
+            for i, f in enumerate(info["fases"]):
+                cue = f["cue"]
+                if not cue:
+                    continue
+                if info.get("ruta") == "zumba" and cue == "exhala" and f.get("ruta") != "zumba":
+                    errores.append("%s: exhalación sin ruta zumba" % clave_v)
 
     for a in avisos:
         print("AVISO ", a)
