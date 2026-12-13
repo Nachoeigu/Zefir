@@ -1,23 +1,16 @@
-const CACHE_NAME = "zefir-v14";
+const CACHE_NAME = "zefir-v16";
 
-const VOCES = ["elena", "tomas"];
-const CLIPS = [
-  "inicio.mp3", "inhala.mp3", "un_poco_mas.mp3", "sostene.mp3", "exhala.mp3",
-  "cambia.mp3", "normal.mp3", "fin.mp3", "muestra.mp3"
-];
-const AUDIO = [];
-VOCES.forEach(function (voz) {
-  CLIPS.forEach(function (clip) { AUDIO.push("./assets/audio/voices/" + voz + "/" + clip); });
-});
-
+// Las voces (assets/audio/voices/...) ya no se precachean todas (son ~570 clips):
+// se guardan la primera vez que se usan y quedan disponibles sin conexión.
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=15",
-  "./app.js?v=15",
-  "./manifest.json"
+  "./styles.css?v=16",
+  "./app.js?v=16",
+  "./manifest.json",
+  "./data/guiones.json?v=16"
 ];
-const PRECACHE = APP_SHELL.concat(AUDIO);
+const PRECACHE = APP_SHELL;
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -59,7 +52,7 @@ self.addEventListener("fetch", function (event) {
     caches.match(event.request).then(function (cacheado) {
       if (cacheado) return cacheado;
       return fetch(event.request).then(function (respuesta) {
-        if (respuesta && respuesta.ok) {
+        if (respuesta && respuesta.status === 200) {
           const copia = respuesta.clone();
           caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copia); });
         }

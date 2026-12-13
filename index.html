@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -173,6 +173,17 @@
               </div>
 
               <div class="audio-fila">
+                <label class="campo-inline" for="select-guia">Cuánto te guía la voz</label>
+                <div class="audio-controles">
+                  <select id="select-guia" aria-label="Cuánto te guía la voz">
+                    <option value="equilibrada">Equilibrada</option>
+                    <option value="acompanada">Acompañada: todas las indicaciones</option>
+                    <option value="minima">Mínima: intro, check-ins y cierre</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="audio-fila">
                 <label class="check" for="check-tonos"><input type="checkbox" id="check-tonos"><span class="switch" aria-hidden="true"></span>Tonos suaves</label>
                 <span class="audio-hint">Campanas para inhalar, sostener y exhalar. Sin voz.</span>
               </div>
@@ -322,6 +333,12 @@
       </div>
     </div>
 
+    <div id="coach" class="coach" aria-live="off">
+      <span class="coach-quien" id="coach-quien"></span>
+      <p class="coach-linea" id="coach-linea"></p>
+      <button id="btn-saltar-intro" class="saltar-intro hidden" type="button">Saltar intro</button>
+    </div>
+
     <p id="fase-detalle" class="fase-detalle"></p>
 
     <div class="sesion-counters">
@@ -334,7 +351,7 @@
     <div id="resumen" class="resumen hidden">
       <p class="resumen-eyebrow" id="resumen-eyebrow">Sesión completa</p>
       <p class="resumen-datos" id="resumen-datos">5 min · 12 ciclos</p>
-      <p class="resumen-nota">Tomate un momento antes de seguir.</p>
+      <p class="resumen-nota" id="resumen-nota">Tomate un momento antes de seguir.</p>
       <div class="resumen-acciones">
         <button class="boton principal" type="button" id="btn-repetir">Repetir</button>
         <button class="boton ghost-claro" type="button" id="btn-elegir-otra">Elegir otra</button>
@@ -352,6 +369,6 @@
       });
     }
   </script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

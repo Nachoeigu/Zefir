@@ -34,13 +34,18 @@ function p(etiqueta, seg, escala, audio, texto, extra) {
 
 function fasesCaminando() {
   const f = [];
-  function tramo(n) {
+  function tramo(n, sube) {
     const plural = n > 1 ? "s" : "";
-    f.push(p("Inhalá " + n + " paso" + plural, n, 1, "inhala", "Inhalá mientras das " + n + " paso" + plural));
-    f.push(p("Exhalá " + n + " paso" + plural, n, 0.5, "exhala", "Exhalá mientras das " + n + " paso" + plural));
+    let cueIn = n >= 3 ? "inhala" : null;      // tramos de 1-2 pasos: sin voz, marcan los pasos
+    const cueEx = n >= 3 ? "exhala" : null;
+    if (sube && n === 4) cueIn = "hito_sube";
+    if (sube && n === 10) cueIn = "hito_tope";
+    if (!sube && n === 4) cueIn = "hito_baja";
+    f.push(p("Inhalá " + n + " paso" + plural, n, 1, "inhala", "Inhalá mientras das " + n + " paso" + plural, { cue: cueIn }));
+    f.push(p("Exhalá " + n + " paso" + plural, n, 0.5, "exhala", "Exhalá mientras das " + n + " paso" + plural, { cue: cueEx }));
   }
-  for (let n = 1; n <= 10; n++) tramo(n);
-  for (let n = 9; n >= 1; n--) tramo(n);
+  for (let n = 1; n <= 10; n++) tramo(n, true);
+  for (let n = 9; n >= 1; n--) tramo(n, false);
   return f;
 }
 
@@ -52,7 +57,7 @@ const PRACTICAS = [
     tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: false,
     fases: [
       p("Inhalá", 2, 0.8, "inhala", "Inhalá por la nariz, sin llenarte de más"),
-      p("Un poco más", 1, 0.92, "un_poco_mas", "Sumá un sorbito sin soltar el aire"),
+      p("Un poco más", 1, 0.92, "un_poco_mas", "Sumá un sorbito sin soltar el aire", { cue: null }),
       p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la boca, aflojando los hombros")
     ],
     pasos: [
@@ -127,10 +132,10 @@ const PRACTICAS = [
     resumen: "Cuatro tiempos parejos para ordenar la atención sin dormirte.",
     ritmo: "4-4-4-4 · 5 min", duracionDefault: 5,
     tipo: "guiada", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
-    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 4, 0.5, "exhala", "Exhalá por la nariz"), p("Pausa", 4, 0.5, "sostene", "Quedate sin aire, sin forzar")],
+    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 4, 0.5, "exhala", "Exhalá por la nariz"), p("Pausa", 4, 0.5, "sostene", "Quedate sin aire, sin forzar", { cue: "pausa" })],
     variantes: [
-      { id: "4444", nombre: "4-4-4-4", ritmo: "4-4-4-4 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 4, 0.5, "exhala", "Exhalá por la nariz"), p("Pausa", 4, 0.5, "sostene", "Quedate sin aire, sin forzar")] },
-      { id: "4462", nombre: "4-4-6-2", ritmo: "4-4-6-2 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo, sin apuro"), p("Pausa", 2, 0.5, "sostene", "Pausa corta y cómoda")] }
+      { id: "4444", nombre: "4-4-4-4", ritmo: "4-4-4-4 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 4, 0.5, "exhala", "Exhalá por la nariz"), p("Pausa", 4, 0.5, "sostene", "Quedate sin aire, sin forzar", { cue: "pausa" })] },
+      { id: "4462", nombre: "4-4-6-2", ritmo: "4-4-6-2 · 5 min", fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 4, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo, sin apuro"), p("Pausa", 2, 0.5, "sostene", "Pausa corta y cómoda", { cue: "pausa" })] }
     ],
     pasos: [
       "Inhalá en cuatro tiempos por la nariz.",
@@ -146,9 +151,9 @@ const PRACTICAS = [
     resumen: "Pausas breves para bajar revoluciones sin perder claridad diurna.",
     ritmo: "3-3-6-3 / 2-6-6 · 5 min", duracionDefault: 5,
     tipo: "guiada", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
-    fases: [p("Inhalá", 3, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 3, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz"), p("Pausa", 3, 0.5, "sostene", "Pausa cómoda, sin forzar")],
+    fases: [p("Inhalá", 3, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 3, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz"), p("Pausa", 3, 0.5, "sostene", "Pausa cómoda, sin forzar", { cue: "pausa" })],
     variantes: [
-      { id: "3363", nombre: "3-3-6-3", ritmo: "3-3-6-3 · 5 min", fases: [p("Inhalá", 3, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 3, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz"), p("Pausa", 3, 0.5, "sostene", "Pausa cómoda, sin forzar")] },
+      { id: "3363", nombre: "3-3-6-3", ritmo: "3-3-6-3 · 5 min", fases: [p("Inhalá", 3, 1, "inhala", "Inhalá por la nariz"), p("Sostené", 3, 1, "sostene", "Sostené suave"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz"), p("Pausa", 3, 0.5, "sostene", "Pausa cómoda, sin forzar", { cue: "pausa" })] },
       { id: "266", nombre: "2-6-6", ritmo: "2-6-6 · 5 min", fases: [p("Inhalá", 2, 1, "inhala", "Inhalá corto por la nariz"), p("Sostené", 6, 1, "sostene", "Sostené sin apretar"), p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la nariz")] }
     ],
     pasos: [
@@ -165,7 +170,7 @@ const PRACTICAS = [
     resumen: "Exhalar tarareando con labios cerrados para despejar la cabeza.",
     ritmo: "4 s / 6–8 s · 3–5 min", duracionDefault: 3,
     tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: true,
-    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Zumbá", 7, 0.5, "exhala", "Exhalá por la nariz tarareando suave: mmmm")],
+    fases: [p("Inhalá", 4, 1, "inhala", "Inhalá por la nariz"), p("Zumbá", 7, 0.5, "exhala", "Exhalá por la nariz tarareando suave: mmmm", { cue: "zumba" })],
     pasos: [
       "Inhalá por la nariz, sin llenarte.",
       "Cerrá los labios y exhalá por la nariz haciendo un zumbido suave.",
@@ -240,11 +245,11 @@ const PRACTICAS = [
     ritmo: "4 s por fosa · 3–5 min", duracionDefault: 3,
     tipo: "alterna", pausa: false, nivel: "suave", nasalPorDefecto: true,
     fases: [
-      p("Inhalá izquierda", 4, 1, "inhala", "Inhalá por la fosa izquierda", { lado: "izq" }),
-      p("Sostené", 1, 1, "cambia", "Pausa breve y suave", { lado: null }),
-      p("Exhalá derecha", 4, 0.5, "exhala", "Exhalá por la fosa derecha", { lado: "der" }),
-      p("Inhalá derecha", 4, 1, "inhala", "Inhalá por la fosa derecha", { lado: "der" }),
-      p("Exhalá izquierda", 4, 0.5, "exhala", "Exhalá por la fosa izquierda", { lado: "izq" })
+      p("Inhalá izquierda", 4, 1, "inhala", "Inhalá por la fosa izquierda", { lado: "izq", cue: "inhala_izq" }),
+      p("Sostené", 1, 1, "cambia", "Pausa breve y suave", { lado: null, cue: null }),
+      p("Exhalá derecha", 4, 0.5, "exhala", "Exhalá por la fosa derecha", { lado: "der", cue: "exhala_der" }),
+      p("Inhalá derecha", 4, 1, "inhala", "Inhalá por la fosa derecha", { lado: "der", cue: "inhala_der" }),
+      p("Exhalá izquierda", 4, 0.5, "exhala", "Exhalá por la fosa izquierda", { lado: "izq", cue: "exhala_izq" })
     ],
     pasos: [
       "Tapá suavemente la fosa derecha e inhalá por la izquierda.",
@@ -261,9 +266,9 @@ const PRACTICAS = [
     ritmo: "Pasos guiados · 2–3 min", duracionDefault: 2,
     tipo: "pasos", pausa: true, nivel: "intermedio", nasalPorDefecto: true,
     fases: [
-      p("Exhalá", 5, 0.5, null, "Exhalá suave por la nariz"),
-      p("Tapá y movete", 10, 1, null, "Tapá la nariz y mové la cabeza o caminá despacio hasta el primer deseo de aire"),
-      p("Inhalá", 5, 1, "normal", "Destapá e inhalá calmo por la nariz")
+      p("Exhalá", 5, 0.5, null, "Exhalá suave por la nariz", { cue: "d_exhala" }),
+      p("Tapá y movete", 10, 1, null, "Tapá la nariz y mové la cabeza o caminá despacio hasta el primer deseo de aire", { cue: "d_tapa" }),
+      p("Inhalá", 5, 1, "normal", "Destapá e inhalá calmo por la nariz", { cue: "d_inhala" })
     ],
     pasos: [
       "Exhalá suave por la nariz, sin vaciar del todo.",
@@ -360,23 +365,29 @@ const estado = {
   cronoFinalizado: false,
   cronoValor: 0,
   ultimoMinuto: 0,
+  preludio: false,
+  preludioEtapa: null,
+  preludioMs: 0,
+  preludioTotalMs: 0,
+  checkinsTiempo: [],
+  checkinsCiclo: [],
+  ultimosDicho: false,
+  ultimosHabilitado: false,
+  ultimoIdx: {},
   tab: "todas"
 };
 
 /* ============================ Audio ============================ */
 const AUDIO_DIR = "assets/audio/voices/";
-const CLIPS = {
-  inicio: "inicio.mp3",
-  inhala: "inhala.mp3",
-  un_poco_mas: "un_poco_mas.mp3",
-  sostene: "sostene.mp3",
-  exhala: "exhala.mp3",
-  cambia: "cambia.mp3",
-  normal: "normal.mp3",
-  fin: "fin.mp3",
-  muestra: "muestra.mp3"
-};
-let cueActual = null;
+const GUIONES_URL = "data/guiones.json?v=16";
+const ULTIMOS_SEG = 25;            // la voz avisa "ya casi" cuando faltan ~25 s
+const PRELUDIO_MAX_MS = 90000;     // tope de seguridad: si un audio se traba, la práctica arranca igual
+let GUIONES = null;                // guiones de voz (data/guiones.json)
+let vozEl = null;                  // un único <audio> reutilizado (el gesto del usuario lo desbloquea en iOS)
+let vozToken = 0;                  // identifica la frase en curso
+let vozMeta = null;                // { prio } de lo que suena: 1 = indicación de fase, 2 = intro / check-in / cierre
+const clipsPrecargados = {};       // url -> blob: | "cargando" | "error"
+let coachTimer = null;
 
 let audioCtx = null;
 let ambienteGain = null;
@@ -495,36 +506,257 @@ function sonarCampana(clave) {
   });
 }
 
-function precargarVoz() {
-  if (!$("check-voz").checked) return;
+/* ---- Guiones y frases ---- */
+function cargarGuiones() {
+  return fetch(GUIONES_URL)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { GUIONES = d; })
+    .catch(function () { GUIONES = null; });
+}
+
+function vozActiva() { return $("check-voz").checked && !$("check-tonos").checked; }
+function nombreVoz() { return $("select-voz").value === "tomas" ? "Tomás" : "Elena"; }
+function volumenVoz() { return (parseFloat($("vol-voz").value) || 0) / 100; }
+
+function claveGuion(practica, varianteIdx) {
+  const v = practica.variantes && practica.variantes[varianteIdx];
+  if (v && GUIONES.practicas[practica.id + "-" + v.id]) return practica.id + "-" + v.id;
+  return practica.id;
+}
+
+function guionActual() {
+  if (!GUIONES) return null;
   const voz = $("select-voz").value;
-  Object.keys(CLIPS).forEach(function (clave) {
-    const a = new Audio(AUDIO_DIR + voz + "/" + CLIPS[clave]);
-    a.preload = "auto";
+  const clave = claveGuion(estado.practica, estado.varianteIdx);
+  const porVoz = GUIONES.practicas[clave];
+  const sc = porVoz && porVoz[voz];
+  return sc ? { clave: clave, voz: voz, sc: sc } : null;
+}
+
+function urlClip(voz, carpeta, archivo) { return AUDIO_DIR + voz + "/" + carpeta + "/" + archivo; }
+
+function poolDe(g, cue) {
+  if (g.sc.fases && g.sc.fases[cue]) return { carpeta: g.clave, pool: g.sc.fases[cue] };
+  const c = GUIONES.comun[g.voz];
+  if (c && c.fases && c.fases[cue]) return { carpeta: "comun", pool: c.fases[cue] };
+  return null;
+}
+
+/* ---- Precarga: baja los clips de la técnica elegida para que suenen sin demora ---- */
+function urlsDeGuion(g) {
+  const urls = [];
+  const add = function (carpeta, archivo) { urls.push(urlClip(g.voz, carpeta, archivo)); };
+  const addPool = function (carpeta, cue, p) {
+    [["c", "completo"], ["b", "breve"]].forEach(function (par) {
+      (p[par[1]] || []).forEach(function (_, i) { add(carpeta, "f_" + cue + "_" + par[0] + (i + 1) + ".mp3"); });
+    });
+  };
+  add(g.clave, "intro.mp3");
+  add("comun", "empezamos.mp3");
+  ["ultimos", "cierre", "guia_inicial", "resultado"].forEach(function (k) { if (g.sc[k]) add(g.clave, k + ".mp3"); });
+  add("comun", "ultimos.mp3");
+  add("comun", "cierre.mp3");
+  (g.sc.checkins || []).forEach(function (_, i) { add(g.clave, "ci" + (i + 1) + ".mp3"); });
+  Object.keys(g.sc.fases || {}).forEach(function (cue) { addPool(g.clave, cue, g.sc.fases[cue]); });
+  const comun = GUIONES.comun[g.voz];
+  const usados = {};
+  fasesDe(estado.practica, estado.varianteIdx).forEach(function (f) {
+    const cue = ("cue" in f) ? f.cue : f.audio;
+    if (cue && !usados[cue] && !(g.sc.fases && g.sc.fases[cue]) && comun.fases[cue]) {
+      usados[cue] = true;
+      addPool("comun", cue, comun.fases[cue]);
+    }
+  });
+  return urls;
+}
+
+function precargarVoz() {
+  if (!vozActiva()) return;
+  const g = guionActual();
+  if (!g) return;
+  urlsDeGuion(g).forEach(function (u) {
+    if (clipsPrecargados[u]) return;
+    clipsPrecargados[u] = "cargando";
+    fetch(u)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { clipsPrecargados[u] = URL.createObjectURL(b); })
+      .catch(function () { clipsPrecargados[u] = "error"; });
   });
 }
 
-function reproducirCue(clave, forzar) {
-  if (!clave) return;
-  const tonos = $("check-tonos").checked;
-  const vozOn = $("check-voz").checked || forzar;
-  if (tonos || !vozOn) {
-    if (tonos || forzar) { crearAmbiente(); sonarCampana(clave); }
-    return;
+/* ---- Reproducción: un solo <audio>. Prioridad 2 (intro, check-ins, cierre) no se pisa con indicaciones de fase ---- */
+function hablar(url, opts) {
+  opts = opts || {};
+  const prio = opts.prio || 1;
+  if (!vozEl) { vozEl = new Audio(); vozEl.preload = "auto"; }
+  const el = vozEl;
+  if (vozMeta && !el.paused && !el.ended && vozMeta.prio > prio) return false;
+
+  const token = ++vozToken;
+  vozMeta = { prio: prio };
+  let terminado = false;
+  function cerrar(fallo) {
+    if (terminado || token !== vozToken) return;
+    terminado = true;
+    vozMeta = null;
+    if (opts.texto && !opts.mantener) ocultarCoach(1800);
+    if (fallo && opts.onfail) opts.onfail();
+    if (opts.onend) opts.onend(fallo);
   }
-  const voz = $("select-voz").value;
-  const url = AUDIO_DIR + voz + "/" + CLIPS[clave];
-  if (cueActual) { try { cueActual.pause(); } catch (e) {} cueActual = null; }
-  const a = new Audio(url);
-  a.volume = (parseFloat($("vol-voz").value) || 0) / 100;
-  let respaldo = false;
-  a.onerror = function () { if (!respaldo) { respaldo = true; sonarCampana(clave); } };
-  a.play().catch(function () { if (!respaldo) { respaldo = true; sonarCampana(clave); } });
-  cueActual = a;
+  try { el.pause(); } catch (e) {}
+  el.onended = function () { cerrar(false); };
+  el.onerror = function () { cerrar(true); };
+  const pre = clipsPrecargados[url];
+  el.src = (typeof pre === "string" && pre.indexOf("blob:") === 0) ? pre : url;
+  el.volume = volumenVoz();
+  if (opts.texto) mostrarCoach(opts.texto);
+  const pr = el.play();
+  if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; cerrar(true); });
+  return true;
 }
 
-function detenerCue() {
-  if (cueActual) { try { cueActual.pause(); } catch (e) {} cueActual = null; }
+function detenerVoz() {
+  vozToken++;
+  vozMeta = null;
+  if (vozEl) { try { vozEl.pause(); } catch (e) {} }
+  ocultarCoach(0);
+}
+
+function reanudarVoz() {
+  if (vozMeta && vozEl && vozEl.paused && !vozEl.ended) {
+    const pr = vozEl.play();
+    if (pr && pr.catch) pr.catch(function () { if (estado.preludio) comenzarSesion(); });
+  }
+}
+
+function mostrarCoach(texto) {
+  clearTimeout(coachTimer);
+  $("coach-quien").textContent = nombreVoz();
+  $("coach-linea").textContent = texto;
+  $("coach").classList.add("visible");
+}
+
+function ocultarCoach(demoraMs) {
+  clearTimeout(coachTimer);
+  coachTimer = setTimeout(function () {
+    if (estado.preludio) return;           // durante el preludio queda visible (ahí vive "Saltar intro")
+    $("coach").classList.remove("visible");
+  }, demoraMs || 0);
+}
+
+/* ---- Cuánta voz hay: se va adelgazando a medida que avanza la sesión ---- */
+function tipoLinea(pool, ciclo) {
+  const guia = $("select-guia").value;
+  if (guia === "minima") return null;
+  if (!pool.breve || !pool.breve.length) return "completo";     // sin versión breve: no decae
+  if (guia === "acompanada") return ciclo < 8 ? "completo" : "breve";
+  if (ciclo < 3) return "completo";
+  if (ciclo < 8) return "breve";
+  return ciclo % 3 === 0 ? "breve" : null;                     // después, silencio salvo cada tanto
+}
+
+function elegirIndice(cue, tipo, n) {
+  if (n <= 1) return 0;
+  const k = cue + tipo;
+  let i = Math.floor(Math.random() * n);
+  if (i === estado.ultimoIdx[k]) i = (i + 1) % n;
+  estado.ultimoIdx[k] = i;
+  return i;
+}
+
+/* ---- Check-ins y aviso final ---- */
+function planificarCheckins(sc, totalSeg) {
+  estado.checkinsTiempo = [];
+  estado.checkinsCiclo = [];
+  const auto = [];
+  (sc.checkins || []).forEach(function (c, i) {
+    if (typeof c === "object" && c.ciclo !== undefined) estado.checkinsCiclo.push({ ciclo: c.ciclo, idx: i, texto: c.texto, dicho: false });
+    else auto.push({ idx: i, texto: typeof c === "string" ? c : c.texto });
+  });
+  const ini = 35, fin = totalSeg - 35;                         // ni al arrancar ni pegado al final
+  if (auto.length && fin > ini) {
+    const paso = Math.min(75, Math.max(40, (fin - ini) / auto.length));
+    auto.forEach(function (c, k) {
+      const t = ini + k * paso;
+      if (t <= fin) estado.checkinsTiempo.push({ t: t, idx: c.idx, texto: c.texto, dicho: false });
+    });
+  }
+}
+
+function decirCheckin(g, c) {
+  return hablar(urlClip(g.voz, g.clave, "ci" + (c.idx + 1) + ".mp3"), { prio: 2, texto: c.texto });
+}
+
+function decirUltimos(g) {
+  const propio = !!g.sc.ultimos;
+  const texto = propio ? g.sc.ultimos : GUIONES.comun[g.voz].ultimos;
+  return hablar(urlClip(g.voz, propio ? g.clave : "comun", "ultimos.mp3"), { prio: 2, texto: texto });
+}
+
+function avisarUltimos(g) {
+  estado.ultimosDicho = true;
+  estado.checkinsTiempo.forEach(function (c) { c.dicho = true; });
+  decirUltimos(g);
+}
+
+/* Al empezar una fase: ¿toca un check-in o el aviso final en lugar de la indicación? */
+function decirPendientes(f, g) {
+  if (estado.tipo === "crono") return false;
+  if (estado.ultimosHabilitado && !estado.ultimosDicho && estado.totalMs / 1000 <= ULTIMOS_SEG && f.seg >= 2) {
+    avisarUltimos(g);
+    return true;
+  }
+  if (f.seg < 3) return false;
+  if (estado.faseIdx === 0) {                                  // check-ins por ronda (descongestión)
+    const r = estado.checkinsCiclo.filter(function (x) { return !x.dicho && x.ciclo === estado.ciclos; })[0];
+    if (r) { r.dicho = true; decirCheckin(g, r); return true; }
+  }
+  const t = estado.transcurridoMs / 1000;
+  const c = estado.checkinsTiempo.filter(function (x) { return !x.dicho && x.t <= t; })[0];
+  if (c) {
+    const enExhalacion = /exhal|zumb/i.test(f.etiqueta) && f.seg >= 4;   // las exhalaciones largas dejan lugar
+    const atrasado = t - c.t > 25;
+    if (enExhalacion || atrasado) { c.dicho = true; decirCheckin(g, c); return true; }
+  }
+  return false;
+}
+
+/* Práctica libre: no hay fases; la voz va guiando el cuerpo por tiempo */
+function hablarLibre() {
+  if (!vozActiva() || vozMeta) return;
+  const g = guionActual();
+  if (!g) return;
+  if (estado.ultimosHabilitado && !estado.ultimosDicho && estado.totalMs / 1000 <= ULTIMOS_SEG) { avisarUltimos(g); return; }
+  const t = estado.transcurridoMs / 1000;
+  const c = estado.checkinsTiempo.filter(function (x) { return !x.dicho && x.t <= t; })[0];
+  if (c) { c.dicho = true; decirCheckin(g, c); }
+}
+
+/* Indicación de cada fase (o campana si estás en "tonos suaves") */
+function reproducirFase(f) {
+  const campana = function () { if (f.audio) { crearAmbiente(); sonarCampana(f.audio); } };
+  if ($("check-tonos").checked) { campana(); return; }
+  if (!$("check-voz").checked) return;
+  const g = guionActual();
+  if (!g) return;
+  if (decirPendientes(f, g)) return;
+  const cue = ("cue" in f) ? f.cue : f.audio;
+  if (!cue) return;
+  const r = poolDe(g, cue);
+  if (!r) return;
+  const hito = cue.indexOf("hito_") === 0;                     // los hitos de la escalera siempre suenan
+  const tipo = hito ? "completo" : tipoLinea(r.pool, estado.ciclos);
+  if (!tipo) return;
+  const lista = r.pool[tipo];
+  if (!lista || !lista.length) return;
+  const i = elegirIndice(cue, tipo, lista.length);
+  hablar(urlClip(g.voz, r.carpeta, "f_" + cue + "_" + (tipo === "breve" ? "b" : "c") + (i + 1) + ".mp3"), { prio: 1, onfail: campana });
+}
+
+function probarVoz() {
+  crearAmbiente();
+  if ($("check-tonos").checked) { sonarCampana("muestra"); return; }
+  hablar(urlClip($("select-voz").value, "comun", "muestra.mp3"), { prio: 2 });
 }
 
 function iniciarAmbiente() {
@@ -844,7 +1076,7 @@ function mostrarStage(cual) {
   });
 }
 
-function iniciarSesion() {
+function iniciarSesion(opciones) {
   const practica = estado.practica;
   estado.tipo = practica.tipo;
   estado.corriente = true;
@@ -859,7 +1091,15 @@ function iniciarSesion() {
   estado.cronoFinalizado = false;
   estado.cronoValor = 0;
   estado.ultimoMinuto = 0;
-  estado.cueSilencioHasta = 0;
+  estado.preludio = false;
+  estado.preludioEtapa = null;
+  estado.ultimosDicho = false;
+  estado.ultimosHabilitado = false;
+  estado.checkinsTiempo = [];
+  estado.checkinsCiclo = [];
+  estado.ultimoIdx = {};
+  detenerVoz();
+  if (!GUIONES) cargarGuiones();
 
   const fases = fasesDe(practica, estado.varianteIdx);
   estado.faseRestanteMs = fases.length ? fases[0].seg * 1000 : 0;
@@ -909,12 +1149,110 @@ function iniciarSesion() {
 
   iniciarAmbiente();
   solicitarWakeLock();
-  reproducirCue("inicio");
-  estado.cueSilencioHasta = Date.now() + 5300;
-  if (estado.tipo !== "crono") aplicarFase();
-  else $("fase-detalle").textContent = "Exhalá suave, tocá Empezar y marcá cuando aparezca la primera gana de respirar.";
-
+  iniciarPreludio(!!(opciones && opciones.saltarIntro));      // el timer NO corre hasta el "Empezamos"
+  clearInterval(estado.timer);
   estado.timer = setInterval(tick, 100);
+  setTimeout(precargarVoz, 400);
+}
+
+/* ---- Preludio: intro hablada -> "Empezamos." -> recién ahí arranca la práctica y el timer ---- */
+function textoPostura() {
+  return estado.postura === "acostado"
+    ? "Acomodate: espalda apoyada, hombros sueltos, boca cerrada."
+    : "Acomodate: espalda larga, hombros sueltos, boca cerrada.";
+}
+
+function iniciarPreludio(saltarIntro) {
+  estado.preludio = true;
+  estado.preludioMs = 0;
+  estado.preludioTotalMs = 0;
+  const t = estado.tipo;
+  if (t === "guiada" || t === "libre") { $("fase-texto").textContent = "Preparate"; $("fase-segundos").textContent = ""; }
+  else if (t === "alterna") { $("manual-nasal").textContent = "Preparate: pulgar sobre la fosa derecha, anular sobre la izquierda."; $("fosa-segundos").textContent = ""; }
+  else if (t === "pasos") { $("paso-ronda").textContent = "Preparate"; $("paso-texto").textContent = "En un momento empezamos."; $("paso-segundos").textContent = ""; }
+  else if (t === "crono") { $("btn-marcar").disabled = true; $("btn-reiniciar-crono").disabled = true; }
+  $("fase-detalle").textContent = "";
+  $("btn-siguiente-paso").disabled = true;
+  $("btn-saltar-intro").classList.remove("hidden");
+  $("coach").classList.add("visible");
+
+  const g = vozActiva() ? guionActual() : null;
+  if (g && !saltarIntro) {
+    estado.preludioEtapa = "intro";
+    hablar(urlClip(g.voz, g.clave, "intro.mp3"), {
+      prio: 2, texto: g.sc.intro, mantener: true,
+      onend: function () {
+        if (estado.preludio && estado.preludioEtapa === "intro") { estado.preludioEtapa = "pausa"; estado.preludioMs = 900; }
+      }
+    });
+  } else if (g) {
+    estado.preludioEtapa = "pausa";
+    estado.preludioMs = 500;
+  } else {
+    estado.preludioEtapa = "cuenta";                            // sin voz: 4 segundos para acomodarse
+    estado.preludioMs = 4000;
+    $("coach-quien").textContent = "";
+    $("coach-linea").textContent = textoPostura();
+  }
+}
+
+function tickPreludio() {
+  estado.preludioTotalMs += 100;
+  if (estado.preludioTotalMs > PRELUDIO_MAX_MS) { comenzarSesion(); return; }
+  if (estado.preludioEtapa === "pausa") {
+    estado.preludioMs -= 100;
+    if (estado.preludioMs <= 0) decirEmpezamos();
+  } else if (estado.preludioEtapa === "cuenta") {
+    estado.preludioMs -= 100;
+    if (estado.tipo === "guiada" || estado.tipo === "libre") $("fase-segundos").textContent = String(Math.max(1, Math.ceil(estado.preludioMs / 1000)));
+    if (estado.preludioMs <= 0) comenzarSesion();
+  }
+}
+
+function decirEmpezamos() {
+  const g = guionActual();
+  estado.preludioEtapa = "empezamos";
+  if (!g) { comenzarSesion(); return; }
+  hablar(urlClip(g.voz, "comun", "empezamos.mp3"), {
+    prio: 2, texto: GUIONES.comun[g.voz].empezamos, mantener: true,
+    onend: function () { if (estado.preludio) comenzarSesion(); }
+  });
+}
+
+function saltarIntro() {
+  if (!estado.preludio) return;
+  detenerVoz();
+  comenzarSesion();
+}
+
+/* Acá empieza de verdad: desde este momento corre el timer y suenan las indicaciones */
+function comenzarSesion() {
+  if (!estado.preludio) return;
+  estado.preludio = false;
+  estado.preludioEtapa = null;
+  estado.transcurridoMs = 0;
+  $("btn-saltar-intro").classList.add("hidden");
+  $("btn-siguiente-paso").disabled = false;
+  $("btn-marcar").disabled = false;
+  $("btn-reiniciar-crono").disabled = false;
+  if (vozMeta) detenerVoz();
+  ocultarCoach(0);
+
+  const g = vozActiva() ? guionActual() : null;
+  const totalSeg = estado.totalMs / 1000;
+  estado.ultimosHabilitado = !!g && estado.tipo !== "pasos" && estado.tipo !== "crono" && totalSeg >= 90;
+  if (g) planificarCheckins(g.sc, totalSeg);
+
+  if (estado.tipo === "libre") {
+    $("fase-texto").textContent = "Respirá";
+    $("fase-segundos").textContent = "00:00";
+    $("fase-detalle").textContent = "Observá el aire o recorré las sensaciones del cuerpo, sin corregir nada.";
+  } else if (estado.tipo === "crono") {
+    $("fase-detalle").textContent = "Exhalá suave, tocá Empezar y marcá cuando aparezca la primera gana de respirar.";
+    if (g && g.sc.guia_inicial) hablar(urlClip(g.voz, g.clave, "guia_inicial.mp3"), { prio: 2, texto: g.sc.guia_inicial });
+  } else {
+    aplicarFase();
+  }
 }
 
 function aplicarFase() {
@@ -942,7 +1280,7 @@ function aplicarFase() {
 
   $("fase-detalle").textContent = textoFase(f);
   animarSonidoFase(f);
-  if (Date.now() >= estado.cueSilencioHasta) reproducirCue(f.audio);
+  reproducirFase(f);
 }
 
 function textoFase(f) {
@@ -973,7 +1311,7 @@ function actualizarGuiaPasos(f) {
 }
 
 function siguientePasoManual() {
-  if (estado.tipo !== "pasos") return;
+  if (estado.tipo !== "pasos" || estado.preludio) return;
   estado.faseRestanteMs = 0;
   avanzarFase();
 }
@@ -995,6 +1333,7 @@ function avanzarFase() {
 
 function tick() {
   if (!estado.corriente || estado.pausa) return;
+  if (estado.preludio) { tickPreludio(); return; }              // la intro no cuenta para el tiempo de la práctica
   estado.transcurridoMs += 100;
 
   if (estado.tipo === "crono") {
@@ -1017,7 +1356,8 @@ function tick() {
   if (estado.tipo === "libre") {
     $("fase-segundos").textContent = fmtTiempo(estado.transcurridoMs / 1000);
     const min = Math.floor(estado.transcurridoMs / 60000);
-    if (min > estado.ultimoMinuto) { estado.ultimoMinuto = min; sonarCampana("sostene"); }
+    if (min > estado.ultimoMinuto) { estado.ultimoMinuto = min; if (!vozActiva()) sonarCampana("sostene"); }
+    hablarLibre();
   } else {
     const f = fasesDe(estado.practica, estado.varianteIdx)[estado.faseIdx];
     if (f) {
@@ -1036,10 +1376,22 @@ function finalizarSesion(completa) {
   estado.corriente = false;
   clearInterval(estado.timer);
   estado.timer = null;
-  detenerCue();
+  estado.preludio = false;
+  $("btn-saltar-intro").classList.add("hidden");
+  $("btn-siguiente-paso").disabled = false;
+  $("btn-marcar").disabled = false;
+  $("btn-reiniciar-crono").disabled = false;
+  detenerVoz();
   detenerAmbiente();
   liberarWakeLock();
-  if (completa) reproducirCue("fin");
+  let notaCierre = "Tomate un momento antes de seguir.";
+  const gCierre = vozActiva() ? guionActual() : null;
+  if (gCierre && (completa || (estado.tipo === "crono" && estado.cronoFinalizado))) {
+    const propio = !!gCierre.sc.cierre;
+    notaCierre = propio ? gCierre.sc.cierre : GUIONES.comun[gCierre.voz].cierre;
+    hablar(urlClip(gCierre.voz, propio ? gCierre.clave : "comun", "cierre.mp3"), { prio: 2 });
+  }
+  $("resumen-nota").textContent = notaCierre;
 
   const minutos = estado.transcurridoMs / 60000;
   let datos = minTexto(estado.transcurridoMs);
@@ -1058,13 +1410,15 @@ function pausarSesion() {
   estado.pausa = !estado.pausa;
   $("btn-pausar").textContent = estado.pausa ? "Reanudar" : "Pausar";
   if (estado.pausa) {
-    detenerCue();
+    if (vozMeta && vozMeta.prio === 2 && vozEl) { try { vozEl.pause(); } catch (e) {} }   // intro / check-in: se retoman
+    else detenerVoz();
     atenuarAmbiente(false);
     if (estado.tipo === "crono" && estado.cronoCorriendo) {
       estado.cronoValor = (Date.now() - estado.cronoInicio) / 1000;
       estado.cronoCorriendo = false;
     }
   } else {
+    reanudarVoz();
     atenuarAmbiente(true);
     if (estado.tipo === "crono" && !estado.cronoFinalizado && estado.cronoValor > 0) {
       estado.cronoInicio = Date.now() - estado.cronoValor * 1000;
@@ -1078,7 +1432,12 @@ function cerrarSesion() {
   estado.pausa = false;
   clearInterval(estado.timer);
   estado.timer = null;
-  detenerCue();
+  estado.preludio = false;
+  $("btn-saltar-intro").classList.add("hidden");
+  $("btn-siguiente-paso").disabled = false;
+  $("btn-marcar").disabled = false;
+  $("btn-reiniciar-crono").disabled = false;
+  detenerVoz();
   detenerAmbiente();
   liberarWakeLock();
   $("sesion").classList.add("hidden");
@@ -1108,6 +1467,8 @@ function detenerCrono(guardar) {
   const resultado = $("crono-resultado");
   resultado.textContent = "Tu pausa de control: " + estado.cronoValor.toFixed(1).replace(".", ",") + " s. Es una referencia personal, no una competencia.";
   resultado.classList.remove("hidden");
+  const gRes = vozActiva() ? guionActual() : null;
+  if (gRes && gRes.sc.resultado) hablar(urlClip(gRes.voz, gRes.clave, "resultado.mp3"), { prio: 2, texto: gRes.sc.resultado });
   if (guardar) {
     try { localStorage.setItem("zefir:pausa", estado.cronoValor.toFixed(1)); } catch (e) {}
   }
@@ -1139,6 +1500,7 @@ function guardarPreferencias() {
   try {
     localStorage.setItem("zefir:prefs", JSON.stringify({
       voz: $("select-voz").value,
+      guia: $("select-guia").value,
       volVoz: $("vol-voz").value,
       volAmb: $("vol-ambiente").value,
       ambiente: $("check-ambiente").checked,
@@ -1152,6 +1514,7 @@ function cargarPreferencias() {
   try { p = JSON.parse(localStorage.getItem("zefir:prefs") || "null"); } catch (e) {}
   if (!p) return;
   if (p.voz) $("select-voz").value = p.voz;
+  if (p.guia) $("select-guia").value = p.guia;
   if (p.volVoz) $("vol-voz").value = p.volVoz;
   if (p.volAmb) $("vol-ambiente").value = p.volAmb;
   if (typeof p.ambiente === "boolean") $("check-ambiente").checked = p.ambiente;
@@ -1232,7 +1595,7 @@ function init() {
     if (id) { seleccionarPractica(id); iniciarSesion(); }
   });
 
-  $("btn-iniciar").addEventListener("click", iniciarSesion);
+  $("btn-iniciar").addEventListener("click", function () { iniciarSesion(); });
   $("btn-pausar").addEventListener("click", pausarSesion);
   $("btn-detener").addEventListener("click", function () { finalizarSesion(false); });
   $("btn-siguiente-paso").addEventListener("click", siguientePasoManual);
@@ -1241,22 +1604,19 @@ function init() {
     else iniciarCrono();
   });
   $("btn-reiniciar-crono").addEventListener("click", reiniciarCrono);
-  $("btn-repetir").addEventListener("click", function () { $("resumen").classList.add("hidden"); iniciarSesion(); });
+  $("btn-repetir").addEventListener("click", function () { $("resumen").classList.add("hidden"); iniciarSesion({ saltarIntro: true }); });
+  $("btn-saltar-intro").addEventListener("click", saltarIntro);
   $("btn-elegir-otra").addEventListener("click", function () {
     cerrarSesion();
     document.getElementById("biblioteca").scrollIntoView({ behavior: "smooth" });
   });
   $("btn-cerrar-sesion").addEventListener("click", cerrarSesion);
 
-  $("btn-probar-voz").addEventListener("click", function () {
-    crearAmbiente();
-    reproducirCue("muestra", true);
-  });
+  $("btn-probar-voz").addEventListener("click", probarVoz);
 
-  ["check-voz", "select-voz", "vol-voz", "vol-ambiente", "check-ambiente", "check-tonos", "check-ojos"].forEach(function (id) {
+  ["check-voz", "select-voz", "select-guia", "vol-voz", "vol-ambiente", "check-ambiente", "check-tonos", "check-ojos"].forEach(function (id) {
     $(id).addEventListener("change", function () {
       guardarPreferencias();
-      if (id === "check-voz" || id === "select-voz") precargarVoz();
       if (id === "check-ojos" && estado.corriente) document.body.classList.toggle("ojos-cerrados", $("check-ojos").checked);
     });
   });
@@ -1272,7 +1632,7 @@ function init() {
   }
 
   seleccionarPractica(estado.practica.id);
-  precargarVoz();
+  cargarGuiones();
 }
 
 document.addEventListener("DOMContentLoaded", init);

@@ -8,19 +8,46 @@ Guía y entrenador de respiración suave: 15 prácticas curadas, círculo animad
 
 - `index.html` / `styles.css` — presentación, biblioteca con carrusel y modo focus de sesión.
 - `app.js` — catálogo de prácticas, carrusel, entrenador, herramientas, voz y audio.
-- `assets/audio/voices/{elena,tomas}/` — clips MP3 pregrabados (inhala, exhala, sostiene, fin, etc.).
-- `scripts/generate_voice_clips.py` — regenera los clips con [edge-tts](https://pypi.org/project/edge-tts/).
+- `data/guiones.json` — **fuente única de lo que dicen Elena y Tomás**: intro, indicaciones de cada fase, check-ins, aviso final y cierre de cada práctica.
+- `assets/audio/voices/{elena,tomas}/<práctica>/` — clips MP3 generados a partir de los guiones (570 clips en total).
+- `scripts/generate_voice_clips.py` — genera los clips con [edge-tts](https://pypi.org/project/edge-tts/).
+- `scripts/validar_guiones.py` — chequea que cada frase entre en el tiempo de su fase.
 - `manifest.json` / `service-worker.js` — app instalable y caché offline.
+
+## Cómo funciona la voz
+
+Cada sesión tiene cuatro momentos:
+
+1. **Intro** (≈ 15–40 s): la voz explica la técnica. El timer no corre; hay un botón *Saltar intro*.
+2. **"Empezamos."**: recién cuando termina esta frase arranca el timer y la primera indicación.
+3. **Práctica**: indicaciones de fase que **se van adelgazando** (primeros ciclos completas, después breves, después silencio salvo cada tanto), más *check-ins* a lo largo de la sesión y un aviso cuando faltan ~25 s. Elena y Tomás tienen frases distintas. En *Personalizar* se elige cuánta guía: Equilibrada, Acompañada o Mínima.
+4. **Cierre**: una frase propia de cada técnica.
+
+Al tocar *Repetir* se omite la intro (pero se dice "Empezamos"). Sin voz o con *Tonos suaves*, hay 4 segundos para acomodarse y arranca.
+
+## Editar lo que dicen
+
+Editá `data/guiones.json`. Cada práctica tiene, por voz: `intro`, `fases` (listas `completo` y `breve`), `checkins`, `ultimos` y `cierre`. Si una fase no tiene frases propias usa las de `comun`.
+Las frases de fase tienen que ser cortas: deben terminar antes de que empiece la fase siguiente.
+
+```bash
+python3 scripts/validar_guiones.py          # estima la duración de cada frase contra el tiempo de su fase (necesita node)
+```
 
 ## Regenerar la voz
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/generate_voice_clips.py --voices elena,tomas
+.venv/bin/python scripts/generate_voice_clips.py             # genera lo que falte
+.venv/bin/python scripts/generate_voice_clips.py --force     # regenera todo
+.venv/bin/python scripts/generate_voice_clips.py --solo suspiro --voz elena
+.venv/bin/python scripts/generate_voice_clips.py --listar    # cuenta clips sin generar
 ```
 
-Se puede limitar `--voices` a las voces deseadas y forzar la regeneración con `--force`.
+Si hay `ffmpeg` instalado, cada clip se recorta (sin silencio al principio y al final). Al terminar, el script mide la duración real de cada frase de fase y avisa cuáles no entran en su tiempo: se acortan en el JSON y se regeneran con `--force --solo <práctica>`.
+
+Los clips viejos (`assets/audio/voices/<voz>/inhala.mp3`, `exhala.mp3`, `inicio.mp3`, etc.) ya no se usan: se pueden borrar una vez generados los nuevos.
 
 ## Probar local
 
@@ -28,7 +55,7 @@ Se puede limitar `--voices` a las voces deseadas y forzar la regeneración con `
 python3 -m http.server 8000
 ```
 
-Abrir `http://localhost:8000`. No hace falta ningún servidor Python especial: la voz son archivos estáticos y el resto es Web Audio.
+Abrir `http://localhost:8000` (necesita servidor HTTP porque la app carga `data/guiones.json`). La voz son archivos estáticos y el resto es Web Audio.
 
 ## Aviso
 

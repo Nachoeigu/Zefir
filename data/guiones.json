@@ -1,0 +1,1207 @@
+{
+  "version": 1,
+  "notas": [
+    "Fuente única de los guiones de voz. generate_voice_clips.py lee este archivo para crear los mp3 y app.js lo lee para saber qué frase decir y cuándo.",
+    "completo = frases de los primeros ciclos; breve = el resto de la sesión (la voz se va adelgazando). Una frase por línea de la lista; se rotan sin repetir la anterior.",
+    "checkins: frases que se dicen a lo largo de la sesión (en orden). Si son objetos {ciclo, texto}, se dicen al empezar esa ronda.",
+    "Mantené las frases de fase cortas: tienen que terminar antes de que empiece la fase siguiente (validar_guiones.py lo chequea)."
+  ],
+  "voces": {
+    "elena": {
+      "servicio": "es-AR-ElenaNeural",
+      "rate_cue": "-6%",
+      "rate": "-12%",
+      "pitch": "+0Hz"
+    },
+    "tomas": {
+      "servicio": "es-AR-TomasNeural",
+      "rate_cue": "-6%",
+      "rate": "-12%",
+      "pitch": "+0Hz"
+    }
+  },
+  "comun": {
+    "elena": {
+      "empezamos": "Empezamos.",
+      "muestra": "Hola, soy Elena. Inhalá suave por la nariz, exhalá lento y sin forzar.",
+      "ultimos": "Unas respiraciones más.",
+      "cierre": "Listo. Respirá normal y notá cómo estás ahora.",
+      "fases": {
+        "inhala": {
+          "completo": [
+            "Inhalá por la nariz, suave.",
+            "Dejá que el aire entre solo.",
+            "Inhalá, sin llenarte de más.",
+            "Aire por la nariz, despacito."
+          ],
+          "breve": [
+            "Inhalá.",
+            "Suave.",
+            "Inhalá, despacio."
+          ]
+        },
+        "exhala": {
+          "completo": [
+            "Exhalá, soltá los hombros.",
+            "Dejá ir el aire, sin empujar.",
+            "Exhalá, aflojá el cuerpo.",
+            "Soltá el aire, de a poquito."
+          ],
+          "breve": [
+            "Exhalá.",
+            "Soltá.",
+            "Dejalo ir."
+          ]
+        },
+        "sostene": {
+          "completo": [
+            "Sostené, sin tensión.",
+            "Pausa, sin apretar.",
+            "Quedate así."
+          ],
+          "breve": [
+            "Sostené.",
+            "Pausa."
+          ]
+        },
+        "pausa": {
+          "completo": [
+            "Sin aire, cómodo.",
+            "Pausa, sin forzar.",
+            "Esperá un momento."
+          ],
+          "breve": [
+            "Pausa.",
+            "Esperá."
+          ]
+        }
+      }
+    },
+    "tomas": {
+      "empezamos": "Empezamos.",
+      "muestra": "Hola, soy Tomás. Inhalá suave por la nariz, exhalá lento y sin forzar.",
+      "ultimos": "Unas respiraciones más y terminamos.",
+      "cierre": "Terminamos. Respirá normal y fijate cómo estás ahora.",
+      "fases": {
+        "inhala": {
+          "completo": [
+            "Inhalá por la nariz.",
+            "Aire por la nariz, suave.",
+            "Inhalá, sin llenarte de más.",
+            "Inhalá, tranquilo."
+          ],
+          "breve": [
+            "Inhalá.",
+            "Adentro.",
+            "Suave."
+          ]
+        },
+        "exhala": {
+          "completo": [
+            "Exhalá, largo y parejo.",
+            "Soltá el aire sin empujar.",
+            "Exhalá, hombros abajo.",
+            "Dejá salir el aire, tranquilo."
+          ],
+          "breve": [
+            "Exhalá.",
+            "Afuera.",
+            "Soltá."
+          ]
+        },
+        "sostene": {
+          "completo": [
+            "Sostené, sin apretar.",
+            "Pausa, el cuello suelto.",
+            "Quedate quieto."
+          ],
+          "breve": [
+            "Sostené.",
+            "Pausa."
+          ]
+        },
+        "pausa": {
+          "completo": [
+            "Pausa, sin forzar.",
+            "Sin aire, cómodo.",
+            "Esperá, tranquilo."
+          ],
+          "breve": [
+            "Pausa.",
+            "Esperá."
+          ]
+        }
+      }
+    }
+  },
+  "practicas": {
+    "suspiro": {
+      "elena": {
+        "intro": "Este es el suspiro de alivio. Inhalás por la nariz, sumás un sorbito más de aire, y soltás todo despacio, con una exhalación larga. Es lo que el cuerpo hace solo cuando se alivia. Sentate o acostate cómodo, con los hombros sueltos. No retengas el aire: si algo te marea, respirá normal.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá y sumá más.",
+              "Sumá un poco más.",
+              "Dos sorbos de aire."
+            ],
+            "breve": [
+              "Inhalá.",
+              "Y un poco más."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Soltá todo, largo y despacio.",
+              "Exhalá como un suspiro, soltá los hombros.",
+              "Dejá ir el aire, bien largo."
+            ],
+            "breve": [
+              "Soltá.",
+              "Exhalá largo."
+            ]
+          }
+        },
+        "checkins": [
+          "Fijate si los hombros subieron. Bajalos con la exhalación.",
+          "No hace falta llenarte: el sorbito extra es cortito.",
+          "Cada suspiro suelta un poco de tensión. Dejalo salir sin apuro.",
+          "Mandíbula floja, lengua suave en el paladar.",
+          "Notá si la exhalación se fue haciendo más larga sola."
+        ],
+        "ultimos": "Un par de suspiros más.",
+        "cierre": "Listo. Respirá como siempre y notá cómo quedó tu cuerpo, comparado con el principio."
+      },
+      "tomas": {
+        "intro": "Suspiro de alivio. Hacés dos inhalaciones seguidas por la nariz, la segunda cortita, y una exhalación larga. Esa exhalación larga ayuda al cuerpo a bajar de marcha. Sentado o acostado, hombros sueltos. Sin retener el aire: si algo te marea, respirá normal.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá dos veces.",
+              "Doble inhalación.",
+              "Inhalá y otra corta."
+            ],
+            "breve": [
+              "Inhalá.",
+              "Y otra, corta."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá largo, soltá todo.",
+              "Soltá el aire, bien despacio.",
+              "Exhalá, y que se vaya la tensión."
+            ],
+            "breve": [
+              "Soltá.",
+              "Exhalá largo."
+            ]
+          }
+        },
+        "checkins": [
+          "Hombros abajo en cada exhalación.",
+          "La segunda inhalación es corta. No llenes del todo.",
+          "Si te sale un bostezo, dejalo salir.",
+          "Mandíbula suelta. Lengua apoyada arriba.",
+          "Fijate: la exhalación se alarga sola."
+        ],
+        "ultimos": "Dos o tres suspiros más.",
+        "cierre": "Terminamos. Respirá normal y fijate cómo está tu cuerpo ahora."
+      }
+    },
+    "resonante": {
+      "elena": {
+        "intro": "Esta es la respiración resonante: un ritmo parejo, de unas cinco respiraciones por minuto, sin pausas entre el aire que entra y el que sale. Es un ritmo en el que respiración y latido tienden a acompasarse. Sentate cómodo, hombros sueltos, y respirá siempre por la nariz. Si te falta aire, acortá un poquito.",
+        "checkins": [
+          "Fijate si los hombros subieron. Bajalos al exhalar.",
+          "Que el aire entre tan suave que casi no se escuche.",
+          "Si te sobra aire, inhalá un poco menos. Menos aire, más calma.",
+          "Mandíbula floja, lengua suave en el paladar.",
+          "Sin empujar. Dejá que el aire entre y salga solo."
+        ],
+        "ultimos": "Un par de respiraciones más.",
+        "cierre": "Listo. Volvé a tu respiración de siempre y notá cómo está tu cuerpo ahora."
+      },
+      "tomas": {
+        "intro": "Respiración resonante. Inhalás y exhalás parejo, unos cinco segundos cada una, sin pausas. Es el ritmo donde respiración y pulso suelen acoplarse. Espalda larga, hombros abajo, todo por la nariz. Si te falta aire, acortá los tiempos.",
+        "checkins": [
+          "Hombros abajo. Cada exhalación los suelta un poco más.",
+          "Probá que el aire sea silencioso. Si lo oís, respirás de más.",
+          "Si sobra aire, inhalá un poco menos. Volumen chico.",
+          "Lengua arriba, mandíbula suelta.",
+          "Parejo: lo que entra, sale en el mismo tiempo."
+        ],
+        "ultimos": "Unas respiraciones más y terminamos.",
+        "cierre": "Terminamos. Respirá normal y fijate qué cambió: ritmo, hombros, cabeza."
+      }
+    },
+    "exhalacion": {
+      "elena": {
+        "intro": "Esta es la exhalación prolongada. Inhalás corto y soltás el aire bastante más largo. Es una de las formas más directas de aflojar el cuerpo, ideal para el final del día. Acostate o sentate cómodo, todo por la nariz, como si empañaras un vidrio al exhalar. Sin retener el aire: si te ahoga, acortá la exhalación.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá.",
+              "Aire.",
+              "Suave."
+            ],
+            "breve": [
+              "Inhalá."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá largo, como empañando un vidrio.",
+              "Soltá el aire, despacito, sin empujar.",
+              "Dejá ir el aire, cada vez más largo."
+            ],
+            "breve": [
+              "Exhalá largo.",
+              "Soltá.",
+              "Más largo."
+            ]
+          }
+        },
+        "checkins": [
+          "Que la exhalación sea bastante más larga. Sin apurarte.",
+          "No empujes el aire: dejalo ir.",
+          "Hombros, mandíbula, frente: aflojá cada uno con una exhalación.",
+          "Si aparece el sueño, es normal. Dejalo venir.",
+          "Cada respiración, un poco más lenta que la anterior."
+        ],
+        "ultimos": "Unas respiraciones más.",
+        "cierre": "Listo. Quedate un momento quieto, respirando como siempre."
+      },
+      "tomas": {
+        "intro": "Exhalación prolongada. Inhalás corto y exhalás más largo. Alargar la exhalación es el atajo más directo para que el cuerpo baje de marcha. Todo por la nariz, como empañando un vidrio. Sin retener el aire: si te ahoga, acortá la exhalación.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá.",
+              "Aire.",
+              "Adentro."
+            ],
+            "breve": [
+              "Inhalá."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá largo, como empañando un vidrio.",
+              "Soltá el aire, sin empujar.",
+              "Exhalá, y dejá que se vaya todo."
+            ],
+            "breve": [
+              "Exhalá largo.",
+              "Soltá.",
+              "Más largo."
+            ]
+          }
+        },
+        "checkins": [
+          "La exhalación, bastante más larga que la inhalación.",
+          "No empujes. El aire sale solo.",
+          "Hombros, mandíbula, frente: aflojá cada uno.",
+          "Si aparece sueño, es normal. Seguí.",
+          "Cada ciclo un poco más lento que el anterior."
+        ],
+        "ultimos": "Un par más y terminamos.",
+        "cierre": "Terminamos. Respirá normal y quedate un momento quieto."
+      }
+    },
+    "478": {
+      "elena": {
+        "intro": "Esta es la respiración cuatro, siete, ocho: inhalás cuatro tiempos, sostenés siete y exhalás ocho. La pausa es suave, nunca al límite, y funciona muy bien antes de dormir. Si estás embarazada o tenés problemas del corazón o presión alta, consultá antes. Y si te cuesta, hacé cuatro y seis, sin pausa.",
+        "fases": {
+          "sostene": {
+            "completo": [
+              "Sostené el aire, sin apretar el cuello.",
+              "Quedate quieto, sin tensión.",
+              "Pausa suave. El cuerpo, flojo."
+            ],
+            "breve": [
+              "Sostené.",
+              "Pausa."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá despacio, hasta ocho.",
+              "Soltá el aire, largo, sin empujar.",
+              "Dejá salir el aire, parejo y tranquilo."
+            ],
+            "breve": [
+              "Exhalá.",
+              "Soltá, largo."
+            ]
+          }
+        },
+        "checkins": [
+          "Si la pausa incomoda, acortala. Manda tu comodidad.",
+          "La exhalación es la parte que más calma. Que sea larga.",
+          "Hombros sueltos, cuello flojo durante la pausa.",
+          "Si te falta aire, pasá a cuatro y seis, sin pausa.",
+          "Que la exhalación sea silenciosa."
+        ],
+        "ultimos": "Unas rondas más.",
+        "cierre": "Listo. Respirá normal por la nariz y notá cómo se siente el cuerpo ahora."
+      },
+      "tomas": {
+        "intro": "Cuatro, siete, ocho. Inhalás cuatro, sostenés siete, exhalás ocho. Es una práctica con pausa de aire: suave, nunca al límite. Si estás embarazada o tenés problemas del corazón o presión alta, consultá antes. Si te cuesta, hacé cuatro y seis, sin pausa.",
+        "fases": {
+          "sostene": {
+            "completo": [
+              "Sostené, sin apretar.",
+              "Pausa. Cuello y hombros sueltos.",
+              "Quedate quieto, cómodo."
+            ],
+            "breve": [
+              "Sostené.",
+              "Pausa."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá hasta ocho, despacio.",
+              "Soltá el aire, largo y parejo.",
+              "Exhalá, sin empujar."
+            ],
+            "breve": [
+              "Exhalá.",
+              "Soltá, largo."
+            ]
+          }
+        },
+        "checkins": [
+          "Si la pausa incomoda, acortala.",
+          "La exhalación es la parte que más calma. Que sea larga.",
+          "Hombros abajo durante la pausa.",
+          "Si te falta aire, pasá a cuatro y seis, sin pausa.",
+          "Exhalación silenciosa."
+        ],
+        "ultimos": "Unas rondas más y terminamos.",
+        "cierre": "Terminamos. Respirá normal y fijate cómo quedó el cuerpo."
+      }
+    },
+    "cuadrada": {
+      "elena": {
+        "intro": "Esta es la respiración cuadrada: cuatro tiempos para inhalar, cuatro para sostener, cuatro para exhalar y cuatro para quedarte sin aire. Se usa mucho para mantener la calma bajo presión. Las pausas son suaves, nunca al límite. Si estás embarazada o tenés problemas del corazón o presión alta, evitá las pausas.",
+        "fases": {
+          "pausa": {
+            "completo": [
+              "Pausa.",
+              "Esperá.",
+              "Quedate."
+            ],
+            "breve": [
+              "Pausa."
+            ]
+          }
+        },
+        "checkins": [
+          "Contá en tu cabeza: uno, dos, tres, cuatro.",
+          "Cuello suelto durante las pausas. Nada de apretar.",
+          "Si la pausa sin aire incomoda, acortala.",
+          "Cuatro lados iguales. Parejo.",
+          "Fijate si la mente se aquietó un poco, sin forzarlo."
+        ],
+        "ultimos": "Unas vueltas más.",
+        "cierre": "Listo. Respirá normal y notá cómo está tu atención ahora."
+      },
+      "tomas": {
+        "intro": "Respiración cuadrada. Cuatro tiempos inhalando, cuatro sosteniendo, cuatro exhalando y cuatro sin aire. Sirve para ordenar la atención sin dormirte. Las pausas, suaves; nunca al límite. Si estás embarazada o tenés problemas del corazón o presión alta, evitá las pausas.",
+        "fases": {
+          "pausa": {
+            "completo": [
+              "Pausa.",
+              "Esperá.",
+              "Vacío."
+            ],
+            "breve": [
+              "Pausa."
+            ]
+          }
+        },
+        "checkins": [
+          "Contá mentalmente: el conteo baja las revoluciones.",
+          "Cuello suelto en las pausas.",
+          "Si la pausa en vacío incomoda, acortala.",
+          "Cuatro lados iguales. Parejo.",
+          "Hombros abajo."
+        ],
+        "ultimos": "Unas vueltas más y cerramos.",
+        "cierre": "Terminamos. Respirá normal y fijate cómo está tu cabeza: más ordenada, más quieta."
+      }
+    },
+    "calma-alerta": {
+      "elena": {
+        "intro": "Esta es la calma alerta: pausas cortas y exhalaciones largas que te calman sin darte sueño. Sirve para el día, antes de una reunión o de un trabajo que pide cabeza clara. Respirá siempre por la nariz y con las pausas suaves. Si estás embarazada o tenés problemas del corazón, consultá antes.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá.",
+              "Aire.",
+              "Suave."
+            ],
+            "breve": [
+              "Inhalá."
+            ]
+          }
+        },
+        "checkins": [
+          "Postura en jota: espalda larga, hombros bajos, cabeza alineada.",
+          "La idea no es dormirte: es bajar el ruido, con la cabeza clara.",
+          "Pausas cómodas. Si incomodan, acortalas.",
+          "Si te empieza a dar sueño, sentate más derecho.",
+          "Que la exhalación sea lo más largo del ciclo."
+        ],
+        "ultimos": "Unas vueltas más.",
+        "cierre": "Listo. Respirá normal y notá cómo está tu cabeza: más clara, más quieta."
+      },
+      "tomas": {
+        "intro": "Calma alerta. Pausas cortas y exhalaciones largas: bajás revoluciones sin la somnolencia de las prácticas más lentas. Ideal para el día. Todo por la nariz, pausas suaves. Si estás embarazada o tenés problemas del corazón, consultá antes.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá.",
+              "Aire.",
+              "Adentro."
+            ],
+            "breve": [
+              "Inhalá."
+            ]
+          }
+        },
+        "checkins": [
+          "Espalda larga, hombros abajo, cabeza alineada.",
+          "El objetivo no es dormirte, es bajar el ruido.",
+          "Pausas cómodas. Si incomodan, acortalas.",
+          "Si te da sueño, sentate más derecho.",
+          "La exhalación es lo más largo del ciclo."
+        ],
+        "ultimos": "Unas vueltas más y cerramos.",
+        "cierre": "Terminamos. Respirá normal y fijate cómo está tu cabeza."
+      }
+    },
+    "zumbido": {
+      "elena": {
+        "intro": "Este es el zumbido nasal. Inhalás por la nariz y exhalás con los labios cerrados, haciendo un zumbido suave, un mmm. La vibración se siente en la cara y en la cabeza, y suele ordenar los pensamientos en bucle. Mandíbula floja y volumen bajito. Si te marea, bajá el volumen y acortá la exhalación.",
+        "fases": {
+          "zumba": {
+            "completo": [
+              "Exhalá zumbando, mmm, suave.",
+              "Labios cerrados, y zumbá despacio.",
+              "Zumbá, y sentí la vibración en la cara."
+            ],
+            "breve": [
+              "Mmm.",
+              "Zumbá.",
+              "Zumbá suave."
+            ]
+          }
+        },
+        "checkins": [
+          "Fijate dónde sentís la vibración: labios, nariz, frente.",
+          "Mandíbula floja. Dientes sin tocarse.",
+          "Si el zumbido se corta antes, no pasa nada.",
+          "Probá cambiar un poquito el tono y notá dónde vibra más.",
+          "Dejá que los pensamientos pasen. Volvé al sonido."
+        ],
+        "ultimos": "Unos zumbidos más.",
+        "cierre": "Listo. Quedate un momento en silencio y notá cómo se siente la cabeza."
+      },
+      "tomas": {
+        "intro": "Zumbido nasal. Inhalás por la nariz y exhalás con los labios cerrados, tarareando un mmm suave. La vibración prolonga la exhalación y despeja la cabeza. Mandíbula floja y volumen bajo. Si te marea, bajá el volumen y exhalá más corto.",
+        "fases": {
+          "zumba": {
+            "completo": [
+              "Zumbá, mmm, suave.",
+              "Labios cerrados, zumbá parejo.",
+              "Mmm, y sentí la vibración."
+            ],
+            "breve": [
+              "Mmm.",
+              "Zumbá.",
+              "Parejo."
+            ]
+          }
+        },
+        "checkins": [
+          "Sentí dónde vibra: labios, nariz, frente.",
+          "Mandíbula floja.",
+          "Si se acaba el aire antes de tiempo, no pasa nada.",
+          "Probá un tono apenas distinto y fijate dónde vibra.",
+          "Si aparece un pensamiento, volvé al sonido."
+        ],
+        "ultimos": "Unos zumbidos más y terminamos.",
+        "cierre": "Terminamos. Quedate un momento en silencio y fijate cómo está la cabeza."
+      }
+    },
+    "diafragmatica": {
+      "elena": {
+        "intro": "Esta es la respiración diafragmática ligera. Apoyá una mano en el abdomen y otra en el pecho. Al inhalar por la nariz, la panza se expande suave y el pecho casi no se mueve. Al exhalar, la panza baja sola, sin empujar. Silenciosa y de poco volumen.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "La panza se expande, suave.",
+              "Aire hacia abajo, suave.",
+              "Inhalá, hacia el abdomen."
+            ],
+            "breve": [
+              "Inhalá, panza.",
+              "Hacia abajo.",
+              "Suave."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá, y la panza baja sola.",
+              "Soltá el aire, sin empujar el abdomen.",
+              "Dejá bajar la panza, despacio."
+            ],
+            "breve": [
+              "Soltá.",
+              "Baja la panza.",
+              "Exhalá."
+            ]
+          }
+        },
+        "checkins": [
+          "El pecho, casi quieto. La mano del abdomen es la que se mueve.",
+          "Probá llevar el aire hasta la espalda baja, como si la ensancharas.",
+          "Relajá la faja abdominal. No inflés la panza empujando.",
+          "Que sea silenciosa y de poco volumen.",
+          "El diafragma trabaja como un pistón suave. Dejalo hacer."
+        ],
+        "ultimos": "Unas respiraciones más.",
+        "cierre": "Listo. Respirá como siempre y notá si el cuerpo respira ahora más hacia abajo."
+      },
+      "tomas": {
+        "intro": "Diafragmática ligera. Una mano en el abdomen. Inhalás por la nariz y la panza sube sin empujar; el pecho casi no se mueve. Exhalás y la panza baja sola. Silenciosa y de poco volumen. El diafragma es el músculo que respira: vamos a dejarlo trabajar.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá, la panza sube sola.",
+              "Aire hacia abajo, suave.",
+              "Inhalá, mano en el abdomen."
+            ],
+            "breve": [
+              "Inhalá.",
+              "Hacia abajo.",
+              "Suave."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá, la panza baja sola.",
+              "Soltá el aire sin empujar.",
+              "Exhalá, y la panza baja."
+            ],
+            "breve": [
+              "Soltá.",
+              "Exhalá.",
+              "Baja."
+            ]
+          }
+        },
+        "checkins": [
+          "Pecho quieto. Se mueve la mano del abdomen.",
+          "Llevá el aire hasta la espalda baja.",
+          "Abdomen relajado. No empujes la panza.",
+          "Silenciosa y de poco volumen.",
+          "El diafragma hace el trabajo. Vos, soltá."
+        ],
+        "ultimos": "Unas respiraciones más y terminamos.",
+        "cierre": "Terminamos. Respirá normal y fijate si ahora respirás más abajo."
+      }
+    },
+    "tres-fases": {
+      "elena": {
+        "intro": "Esta es la respiración en tres fases. Al inhalar, el aire llena primero el abdomen, después las costillas y por último la parte alta del pecho, como una ola que sube. Al exhalar, se vacía en orden inverso. Todo por la nariz, sin tirones y sin llenarte al máximo.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Abdomen, costillas, pecho: una ola que sube.",
+              "Primero la panza, después las costillas.",
+              "Inhalá, llenando de abajo hacia arriba."
+            ],
+            "breve": [
+              "Panza, costillas, pecho.",
+              "Una ola que sube.",
+              "Inhalá."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Vaciá en orden inverso: pecho, costillas, panza.",
+              "Soltá el aire, de arriba hacia abajo.",
+              "Exhalá, como una ola que baja."
+            ],
+            "breve": [
+              "Pecho, costillas, panza.",
+              "Soltá.",
+              "Una ola que baja."
+            ]
+          }
+        },
+        "checkins": [
+          "Sin tirones. Que sea un solo movimiento, continuo.",
+          "Las costillas se abren a los costados, como un abanico.",
+          "No llenes la parte alta a la fuerza. Es el final de la ola.",
+          "Hombros quietos y sueltos.",
+          "Si te cuesta, acortá la inhalación a cuatro tiempos."
+        ],
+        "ultimos": "Unas olas más.",
+        "cierre": "Listo. Respirá normal y notá cuánto espacio sentís en el torso."
+      },
+      "tomas": {
+        "intro": "Respiración en tres fases. Inhalás llenando primero el abdomen, después las costillas y al final la parte alta del pecho. Exhalás vaciando al revés. Todo por la nariz, de forma continua, sin tirones y sin llenarte al máximo.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá: abdomen, costillas, pecho.",
+              "Primero la panza, después las costillas.",
+              "Llená de abajo hacia arriba."
+            ],
+            "breve": [
+              "Panza, costillas, pecho.",
+              "Llená, de abajo.",
+              "Inhalá."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Vaciá al revés: pecho, costillas, panza.",
+              "Soltá de arriba hacia abajo.",
+              "Exhalá, y que baje la ola."
+            ],
+            "breve": [
+              "Pecho, costillas, panza.",
+              "Soltá.",
+              "Exhalá."
+            ]
+          }
+        },
+        "checkins": [
+          "Sin tirones. Un solo movimiento continuo.",
+          "Las costillas se abren hacia los costados.",
+          "No fuerces la parte alta. Es el final de la inhalación.",
+          "Hombros quietos.",
+          "Si cuesta, inhalá en cuatro tiempos."
+        ],
+        "ultimos": "Unas respiraciones más y terminamos.",
+        "cierre": "Terminamos. Respirá normal y fijate cuánto espacio sentís en el torso."
+      }
+    },
+    "conteo": {
+      "elena": {
+        "intro": "Esta es la coordinación por conteo, inspirada en un método para vaciar bien los pulmones. Inhalás suave por la nariz y exhalás despacio, contando en voz baja: uno, dos, tres, hasta que el aire se termine. No fuerces el final: vaciá solo hasta donde sea cómodo. Si te falta aire, acortá la exhalación.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá suave.",
+              "Aire por la nariz.",
+              "Inhalá, sin llenarte."
+            ],
+            "breve": [
+              "Inhalá.",
+              "Suave."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá contando: uno, dos, tres, cuatro.",
+              "Contá en voz baja mientras soltás el aire.",
+              "Exhalá y contá, despacio, hasta donde alcance."
+            ],
+            "breve": [
+              "Exhalá y contá.",
+              "Contá.",
+              "Despacio."
+            ]
+          }
+        },
+        "checkins": [
+          "Si llegás a diez, genial. Si no, también. El número no importa.",
+          "Cuando se acabe la voz, seguí contando en un susurro.",
+          "No fuerces el final de la exhalación.",
+          "Que el aire salga parejo, sin golpes.",
+          "Cuerpo largo, hombros sueltos."
+        ],
+        "ultimos": "Unas exhalaciones más.",
+        "cierre": "Listo. Respirá normal y notá si el aire sale ahora con más facilidad."
+      },
+      "tomas": {
+        "intro": "Coordinación por conteo. Inhalás corto por la nariz y exhalás contando en voz baja, uno, dos, tres, hasta que se termine el aire. Contar evita que el aire salga de golpe. No fuerces el final: vaciá solo hasta donde sea cómodo. Si te falta aire, acortá la exhalación.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá suave.",
+              "Aire por la nariz.",
+              "Inhalá, corto."
+            ],
+            "breve": [
+              "Inhalá.",
+              "Suave."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá y contá: uno, dos, tres.",
+              "Contá en voz baja mientras exhalás.",
+              "Exhalá contando, sin apuro."
+            ],
+            "breve": [
+              "Exhalá y contá.",
+              "Contá.",
+              "Parejo."
+            ]
+          }
+        },
+        "checkins": [
+          "Si llegás a diez, bien. Si no, también. Importa el ritmo.",
+          "Cuando se acabe la voz, seguí en un susurro.",
+          "No fuerces el final.",
+          "El aire sale parejo, sin golpes.",
+          "Espalda larga, hombros sueltos."
+        ],
+        "ultimos": "Unas exhalaciones más y terminamos.",
+        "cierre": "Terminamos. Respirá normal y fijate si el aire sale con más facilidad."
+      }
+    },
+    "atencion": {
+      "elena": {
+        "intro": "Esta es la atención consciente. No hay ritmo que seguir: respirás como quieras y recorrés el cuerpo con la atención, sin cambiar nada. Si la mente se va, volvé sin juzgarte, es parte de la práctica. Sentate o acostate en un lugar tranquilo y, si querés, cerrá los ojos.",
+        "checkins": [
+          "Empezá por notar el aire: por dónde entra y a qué temperatura.",
+          "Llevá la atención a los pies. Sin moverlos, solo notarlos.",
+          "Subí a las piernas: su peso, el contacto con el apoyo.",
+          "Ahora el abdomen: cómo se mueve con cada respiración.",
+          "El pecho y la espalda. Sin cambiar nada.",
+          "Hombros, cuello, mandíbula: ¿hay algo apretado? Solo notalo.",
+          "La cara, la frente, los ojos. Dejá que se aflojen solos.",
+          "Ahora todo el cuerpo junto, respirando.",
+          "Si la mente se fue, volvé al aire. Una y otra vez, sin juzgarte."
+        ],
+        "ultimos": "En un momento terminamos. Seguí respirando como quieras.",
+        "cierre": "Listo. Antes de moverte, notá cómo está tu cuerpo ahora."
+      },
+      "tomas": {
+        "intro": "Atención consciente. No hay ritmo: respirás como quieras y recorrés el cuerpo con la atención, sin corregir nada. Si te distraés, volvé sin juzgarte, eso es la práctica. Sentado o acostado, en un lugar tranquilo, con los ojos cerrados si querés.",
+        "checkins": [
+          "Primero, el aire: por dónde entra, cómo se siente.",
+          "Atención en los pies. Solo notarlos.",
+          "Piernas: peso y contacto con el apoyo.",
+          "Abdomen: cómo se mueve al respirar.",
+          "Pecho y espalda. Sin cambiar nada.",
+          "Hombros, cuello, mandíbula. Fijate si hay tensión.",
+          "Cara y frente. Dejalas aflojar.",
+          "Todo el cuerpo junto, respirando.",
+          "Si te distraés, volvé al aire. Las veces que haga falta."
+        ],
+        "ultimos": "Ya terminamos. Seguí respirando como quieras.",
+        "cierre": "Terminamos. Antes de moverte, fijate cómo está tu cuerpo ahora."
+      }
+    },
+    "alterna": {
+      "elena": {
+        "intro": "Esta es la respiración nasal alterna. Con la mano derecha, usá el pulgar para tapar la fosa derecha y el anular para tapar la izquierda, con una presión muy suave. Inhalás por la izquierda, exhalás por la derecha, inhalás por la derecha y exhalás por la izquierda. En pantalla vas a ver qué fosa va. Si tenés la nariz muy tapada, evitá esta práctica.",
+        "fases": {
+          "inhala_izq": {
+            "completo": [
+              "Inhalá por la izquierda.",
+              "Izquierda, inhalá suave.",
+              "Aire por la fosa izquierda."
+            ],
+            "breve": [
+              "Inhalá, izquierda.",
+              "Izquierda."
+            ]
+          },
+          "exhala_der": {
+            "completo": [
+              "Exhalá por la derecha.",
+              "Soltá por la derecha, despacio.",
+              "Derecha, exhalá suave."
+            ],
+            "breve": [
+              "Exhalá, derecha.",
+              "Derecha."
+            ]
+          },
+          "inhala_der": {
+            "completo": [
+              "Inhalá por la derecha.",
+              "Derecha, inhalá suave.",
+              "Aire por la fosa derecha."
+            ],
+            "breve": [
+              "Inhalá, derecha.",
+              "Derecha."
+            ]
+          },
+          "exhala_izq": {
+            "completo": [
+              "Exhalá por la izquierda.",
+              "Soltá por la izquierda, despacio.",
+              "Izquierda, exhalá suave."
+            ],
+            "breve": [
+              "Exhalá, izquierda.",
+              "Izquierda."
+            ]
+          }
+        },
+        "checkins": [
+          "La mano, liviana. Apenas rozando la nariz.",
+          "Es normal que una fosa deje pasar más aire que la otra.",
+          "Hombros bajos, codo cerca del cuerpo.",
+          "Que el aire sea silencioso y parejo en las dos fosas.",
+          "Seguí el recorrido: adentro por un lado, afuera por el otro."
+        ],
+        "ultimos": "Unas rondas más.",
+        "cierre": "Listo. Soltá la mano y respirá normal. Notá cómo está tu atención ahora."
+      },
+      "tomas": {
+        "intro": "Respiración nasal alterna. Con la mano derecha, el pulgar tapa la fosa derecha y el anular la izquierda, con presión mínima. Inhalás por la izquierda, exhalás por la derecha, inhalás por la derecha, exhalás por la izquierda. Eso es un ciclo. En pantalla ves qué fosa toca. Si tenés la nariz muy tapada, evitá esta práctica.",
+        "fases": {
+          "inhala_izq": {
+            "completo": [
+              "Inhalá por la izquierda.",
+              "Izquierda, adentro, suave.",
+              "Aire por la fosa izquierda."
+            ],
+            "breve": [
+              "Adentro, izquierda.",
+              "Izquierda."
+            ]
+          },
+          "exhala_der": {
+            "completo": [
+              "Exhalá por la derecha.",
+              "Derecha, afuera, despacio.",
+              "Soltá por la fosa derecha."
+            ],
+            "breve": [
+              "Afuera, derecha.",
+              "Derecha."
+            ]
+          },
+          "inhala_der": {
+            "completo": [
+              "Inhalá por la derecha.",
+              "Derecha, adentro, suave.",
+              "Aire por la fosa derecha."
+            ],
+            "breve": [
+              "Adentro, derecha.",
+              "Derecha."
+            ]
+          },
+          "exhala_izq": {
+            "completo": [
+              "Exhalá por la izquierda.",
+              "Izquierda, afuera, despacio.",
+              "Soltá por la fosa izquierda."
+            ],
+            "breve": [
+              "Afuera, izquierda.",
+              "Izquierda."
+            ]
+          }
+        },
+        "checkins": [
+          "Mano liviana. Casi sin presión.",
+          "Que una fosa deje pasar más aire que la otra es normal.",
+          "Hombros abajo, codo pegado al cuerpo.",
+          "Respiración silenciosa en las dos fosas.",
+          "Recorrido: adentro por un lado, afuera por el otro."
+        ],
+        "ultimos": "Unas rondas más y terminamos.",
+        "cierre": "Terminamos. Soltá la mano, respirá normal y fijate cómo está tu cabeza."
+      }
+    },
+    "descongestion": {
+      "elena": {
+        "intro": "Este ejercicio ayuda a destapar la nariz. Exhalás suave por la nariz, la tapás y movés la cabeza o caminás despacio, hasta sentir apenas las primeras ganas de respirar. Ahí soltás e inhalás con calma. Son seis rondas, y nunca hasta el límite. Si tenés presión alta, problemas del corazón o estás embarazada, no lo hagas.",
+        "fases": {
+          "d_exhala": {
+            "completo": [
+              "Exhalá suave por la nariz.",
+              "Soltá un poco de aire, sin vaciar.",
+              "Exhalá, despacio."
+            ],
+            "breve": [
+              "Exhalá suave.",
+              "Soltá."
+            ]
+          },
+          "d_tapa": {
+            "completo": [
+              "Tapá la nariz y mové la cabeza, suave, hasta las primeras ganas de aire.",
+              "Con la nariz tapada, caminá despacio hasta las primeras ganas de aire.",
+              "Tapá, y movete con calma. Soltá apenas sientas ganas de respirar."
+            ],
+            "breve": [
+              "Tapá y movete, con calma.",
+              "Tapá, y soltá apenas haya ganas."
+            ]
+          },
+          "d_inhala": {
+            "completo": [
+              "Soltá, e inhalá suave por la nariz.",
+              "Destapá, e inhalá con calma.",
+              "Inhalá por la nariz, con calma."
+            ],
+            "breve": [
+              "Inhalá suave.",
+              "Destapá, inhalá."
+            ]
+          }
+        },
+        "checkins": [
+          {
+            "ciclo": 2,
+            "texto": "Vas bien. Mové la cabeza suave: nada brusco."
+          },
+          {
+            "ciclo": 4,
+            "texto": "No busques el límite. Con unas pocas ganas de aire alcanza."
+          },
+          {
+            "ciclo": 5,
+            "texto": "Última ronda. Soltá apenas aparezcan las ganas."
+          }
+        ],
+        "cierre": "Listo. Respirá un momento por la nariz y notá si pasa más aire que antes."
+      },
+      "tomas": {
+        "intro": "Descongestionar la nariz. Exhalás suave por la nariz, la tapás y movés la cabeza o caminás despacio, solo hasta las primeras ganas de respirar. Soltás e inhalás con calma por la nariz. Son seis rondas, nunca hasta el límite. Si tenés presión alta, problemas del corazón o estás embarazada, no lo hagas.",
+        "fases": {
+          "d_exhala": {
+            "completo": [
+              "Exhalá suave por la nariz.",
+              "Soltá un poco de aire, sin vaciar.",
+              "Exhalá, tranquilo."
+            ],
+            "breve": [
+              "Exhalá suave.",
+              "Soltá."
+            ]
+          },
+          "d_tapa": {
+            "completo": [
+              "Tapá la nariz y movete, suave, hasta las primeras ganas de aire.",
+              "Nariz tapada: mové la cabeza o caminá despacio, hasta las primeras ganas.",
+              "Tapá y movete. Soltá apenas sientas ganas de respirar."
+            ],
+            "breve": [
+              "Tapá y movete, suave.",
+              "Tapá, y soltá apenas haya ganas."
+            ]
+          },
+          "d_inhala": {
+            "completo": [
+              "Soltá, e inhalá suave por la nariz.",
+              "Destapá, e inhalá con calma.",
+              "Inhalá por la nariz, parejo."
+            ],
+            "breve": [
+              "Inhalá suave.",
+              "Destapá, inhalá."
+            ]
+          }
+        },
+        "checkins": [
+          {
+            "ciclo": 2,
+            "texto": "Bien. Movimientos suaves, nada brusco."
+          },
+          {
+            "ciclo": 4,
+            "texto": "No busques el límite. Unas pocas ganas de aire alcanzan."
+          },
+          {
+            "ciclo": 5,
+            "texto": "Última ronda. Soltá apenas aparezcan las ganas."
+          }
+        ],
+        "cierre": "Terminamos. Respirá por la nariz y fijate si pasa más aire que antes."
+      }
+    },
+    "pausa-control": {
+      "elena": {
+        "intro": "Vamos a medir tu pausa de control: una referencia personal de cuánto tolerás el aire que se acumula en el cuerpo. No es una prueba de resistencia ni hay que aguantar nada al límite. Sentate cómodo y respirá normal un momento. Si algo te marea o te da ansiedad, respirá normal y dejá la medición.",
+        "guia_inicial": "Cuando estés listo, exhalá suave por la nariz, tapala y tocá Empezar. Con la primera gana de respirar, tocá Marcar.",
+        "resultado": "Listo. Ese número es tu punto de partida, no una nota. Respirá normal por la nariz, sin apuro.",
+        "cierre": "Listo. Anotá el número y compará semana a semana, no con otras personas."
+      },
+      "tomas": {
+        "intro": "Pausa de control. Es una referencia personal de tu tolerancia al aire que se acumula en el cuerpo. No es una prueba de resistencia: nunca al límite. Sentate cómodo y respirá normal un momento. Si algo te marea o te da ansiedad, respirá normal y dejá la medición.",
+        "guia_inicial": "Cuando estés listo, exhalá suave por la nariz, tapala y tocá Empezar. Con la primera gana de respirar, tocá Marcar.",
+        "resultado": "Listo. Esa es tu referencia de hoy. Respirá normal por la nariz, sin apuro.",
+        "cierre": "Terminamos. Compará semana a semana, no con otras personas."
+      }
+    },
+    "movimiento-aire": {
+      "elena": {
+        "intro": "Este es el movimiento de abrir y cerrar. De pie, con los pies al ancho de las caderas y los brazos abiertos en cruz. Al inhalar por la nariz, girás las palmas hacia arriba y abrís el pecho. Al exhalar, girás al revés y redondeás suave la espalda. Ayuda a soltar la rigidez de las costillas. Movimientos lentos, sin forzar.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá, y abrí el pecho.",
+              "Abrí los brazos, inhalando.",
+              "Palmas arriba, aire adentro."
+            ],
+            "breve": [
+              "Abrí.",
+              "Inhalá, abrí."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Cerrá y soltá el aire.",
+              "Exhalá, aflojando todo.",
+              "Cerrá los brazos, soltando."
+            ],
+            "breve": [
+              "Cerrá.",
+              "Soltá."
+            ]
+          }
+        },
+        "checkins": [
+          "El movimiento y el aire van juntos: nada se adelanta.",
+          "Hombros lejos de las orejas, aun cuando abrís los brazos.",
+          "Abrí hasta donde sea cómodo. Sin forzar el pecho.",
+          "Respirá solo por la nariz. Si te agitás, bajá el ritmo.",
+          "Notá cómo se mueven las costillas, hacia los costados y hacia atrás."
+        ],
+        "ultimos": "Unas veces más.",
+        "cierre": "Listo. Quedate quieto un momento y notá cuánto espacio sentís en el pecho."
+      },
+      "tomas": {
+        "intro": "Abrir y cerrar. De pie, pies al ancho de caderas, brazos abiertos en cruz. Al inhalar por la nariz, girás las palmas hacia arriba y abrís el pecho. Al exhalar, girás al revés y redondeás la espalda. Sirve para soltar la rigidez de las costillas. Lento y sin forzar.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá y abrí el pecho.",
+              "Abrí los brazos, inhalá.",
+              "Palmas arriba, aire adentro."
+            ],
+            "breve": [
+              "Abrí.",
+              "Inhalá, abrí."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Cerrá y soltá el aire.",
+              "Exhalá, aflojá todo.",
+              "Cerrá los brazos, soltá."
+            ],
+            "breve": [
+              "Cerrá.",
+              "Soltá."
+            ]
+          }
+        },
+        "checkins": [
+          "Movimiento y aire, al mismo tiempo.",
+          "Hombros abajo, incluso con los brazos abiertos.",
+          "Abrí hasta donde sea cómodo.",
+          "Solo por la nariz. Si te agitás, más lento.",
+          "Fijate cómo se abren las costillas."
+        ],
+        "ultimos": "Unas veces más y terminamos.",
+        "cierre": "Terminamos. Quedate quieto un momento y fijate cómo está el pecho."
+      }
+    },
+    "movimiento-caminar": {
+      "elena": {
+        "intro": "Esta es la respiración caminando. Respirás solo por la nariz, al ritmo de tus pasos: inhalás un paso, exhalás un paso; después dos y dos, y así hasta diez pasos por cada inhalación y cada exhalación. Después bajás de a uno. Caminá en un lugar seguro y llano. Si te agitás, bajá la escalera o respirá normal.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá.",
+              "Inhalá, suave.",
+              "Aire por la nariz."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá.",
+              "Exhalá, suave.",
+              "Soltá el aire."
+            ]
+          },
+          "hito_sube": {
+            "completo": [
+              "Vas bien. Sumá un paso."
+            ]
+          },
+          "hito_tope": {
+            "completo": [
+              "Llegaste a diez pasos. Desde acá, bajamos de a uno."
+            ]
+          },
+          "hito_baja": {
+            "completo": [
+              "Ya bajás. Seguí así."
+            ]
+          }
+        },
+        "checkins": [
+          "Boca cerrada todo el tiempo. Solo nariz.",
+          "Si te agitás o te falta aire, bajá unos escalones o respirá normal.",
+          "Inhalaciones y exhalaciones parejas. Sin apurarte.",
+          "Mirá al frente, hombros sueltos, brazos libres."
+        ],
+        "ultimos": "Un poco más y terminamos.",
+        "cierre": "Listo. Caminá un rato más a tu ritmo, respirando por la nariz."
+      },
+      "tomas": {
+        "intro": "Respirar caminando. Todo por la nariz, al ritmo de tus pasos: inhalás un paso, exhalás un paso; después dos y dos, hasta diez y diez. Después bajás de a uno. Caminá en un lugar seguro y llano. Si te agitás, bajá la escalera o respirá normal.",
+        "fases": {
+          "inhala": {
+            "completo": [
+              "Inhalá.",
+              "Inhalá, suave.",
+              "Aire por la nariz."
+            ]
+          },
+          "exhala": {
+            "completo": [
+              "Exhalá.",
+              "Exhalá, suave.",
+              "Soltá el aire."
+            ]
+          },
+          "hito_sube": {
+            "completo": [
+              "Bien. Sumá un paso."
+            ]
+          },
+          "hito_tope": {
+            "completo": [
+              "Llegaste a diez. Ahora bajamos de a uno."
+            ]
+          },
+          "hito_baja": {
+            "completo": [
+              "Ya bajás. Seguí así."
+            ]
+          }
+        },
+        "checkins": [
+          "Boca cerrada. Solo nariz.",
+          "Si te agitás, bajá unos escalones o respirá normal.",
+          "Inhalación y exhalación parejas.",
+          "Mirada al frente, hombros sueltos."
+        ],
+        "ultimos": "Un poco más y terminamos.",
+        "cierre": "Terminamos. Seguí caminando a tu ritmo, respirando por la nariz."
+      }
+    }
+  }
+}

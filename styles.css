@@ -320,6 +320,7 @@ section { scroll-margin-top: calc(var(--header-h) + 18px); }
 .vol-inline { display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--tinta-suave); }
 .vol-inline input[type="range"] { width: 108px; accent-color: var(--salvia); }
 .audio-hint { font-size: 0.76rem; color: var(--tinta-suave); }
+.campo-inline { font-size: 0.92rem; color: var(--tinta); }
 .opciones-bloque { flex-direction: row; flex-wrap: wrap; gap: 16px; border-top: 1px dashed var(--linea); padding-top: 14px; }
 
 .check { display: inline-flex; align-items: center; gap: 9px; font-size: 0.87rem; cursor: pointer; user-select: none; }
@@ -452,12 +453,33 @@ body.en-sesion { overflow: hidden; }
 .resumen-nota { font-size: 0.86rem; color: rgba(253, 248, 238, 0.72); max-width: 38ch; margin: 0; }
 .resumen-acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
 
+/* Coach: la línea que está diciendo la voz (intro, check-ins, "empezamos") */
+.coach {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-height: 4.6em; max-width: 56ch; margin: 0 auto 6px; padding: 0 4px; text-align: center;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none;
+}
+.coach.visible { opacity: 1; transform: none; pointer-events: auto; }
+.coach-quien { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--durazno); }
+.coach-quien:empty { display: none; }
+.coach-linea {
+  margin: 0; font-family: var(--serif); font-style: italic; color: #f6ead6;
+  font-size: clamp(0.98rem, 2.1vw, 1.28rem); line-height: 1.45; max-height: 34vh; overflow-y: auto;
+}
+.saltar-intro {
+  pointer-events: auto; margin-top: 4px; background: none; border: 0; color: rgba(253, 248, 238, 0.72); cursor: pointer;
+  font: inherit; font-size: 0.8rem; letter-spacing: 0.04em; padding: 6px 10px; text-decoration: underline; text-underline-offset: 3px;
+}
+.saltar-intro:hover, .saltar-intro:focus-visible { color: #fff; }
+
 /* Ojos cerrados */
 body.ojos-cerrados .sesion-stage,
+body.ojos-cerrados .coach,
 body.ojos-cerrados .sesion-counters,
 body.ojos-cerrados .fase-detalle,
 body.ojos-cerrados .sesion-nota { filter: brightness(0.5); transition: filter 0.6s ease; }
 body.ojos-cerrados.revelar .sesion-stage,
+body.ojos-cerrados.revelar .coach,
 body.ojos-cerrados.revelar .sesion-counters,
 body.ojos-cerrados.revelar .fase-detalle,
 body.ojos-cerrados.revelar .sesion-nota { filter: brightness(1); }
@@ -514,6 +536,8 @@ body.ojos-cerrados.revelar .sesion-nota { filter: brightness(1); }
   .circulo-wrap { width: min(42vh, 300px); height: min(42vh, 300px); max-width: 82vw; max-height: 82vw; }
   .sesion-counters { font-size: 0.72rem; gap: 14px; }
   .fase-detalle { font-size: 0.86rem; }
+  .coach { min-height: 3.8em; }
+  .coach-linea { font-size: 0.98rem; max-height: 30vh; }
 }
 
 @media (max-width: 420px) {
