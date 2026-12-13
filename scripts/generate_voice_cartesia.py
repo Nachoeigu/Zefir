@@ -30,6 +30,7 @@ MODELO = "sonic-3.6"
 VERSION = "2026-08-14"
 VEL_LARGO = 0.75
 VEL_CUE = 0.9
+VEL_ACCION = 1.15
 
 
 def base_url():
@@ -46,7 +47,7 @@ def abrir_json(req):
 
 
 def sintetizar(texto, cfg, tipo, destino, estado):
-    velocidad = VEL_CUE if tipo == "cue" else VEL_LARGO
+    velocidad = VEL_CUE if tipo == "cue" else (VEL_ACCION if tipo == "palabra" else VEL_LARGO)
     cuerpo = {
         "model_id": MODELO,
         "transcript": texto,
@@ -92,6 +93,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voz", default="elena,tomas")
     ap.add_argument("--solo")
+    ap.add_argument("--palabras", action="store_true", help="solo las palabras de acción/conteo")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--sin-recorte", action="store_true")
     ap.add_argument("--listar", action="store_true")
@@ -103,6 +105,8 @@ def main():
     if args.listar:
         for voz in voces:
             clips = eg.listar_clips(datos, voz, args.solo)
+            if args.palabras:
+                clips = [c for c in clips if c[3] == "palabra"]
             print("%s: %d clips, %d caracteres" % (voz, len(clips), sum(len(c[2]) for c in clips)))
         return 0
 
@@ -115,6 +119,8 @@ def main():
     for voz in voces:
         cfg = datos["voces"][voz]
         clips = eg.listar_clips(datos, voz, args.solo)
+        if args.palabras:
+            clips = [c for c in clips if c[3] == "palabra"]
         pendientes = []
         for carpeta, archivo, texto, tipo, cue in clips:
             destino = SALIDA / voz / carpeta / archivo

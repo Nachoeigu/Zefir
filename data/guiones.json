@@ -44,17 +44,22 @@
         "10": "diez"
       },
       "palabras": {
-        "inhala": "Inhalá.",
-        "exhala": "Exhalá.",
-        "sostene": "Sostené.",
-        "pausa": "Pausa.",
-        "zumba": "Zumbá.",
-        "inhala_izq": "Inhalá, izquierda.",
-        "exhala_der": "Exhalá, derecha.",
-        "inhala_der": "Inhalá, derecha.",
-        "exhala_izq": "Exhalá, izquierda.",
-        "d_exhala": "Exhalá.",
-        "d_inhala": "Inhalá."
+        "inhala_nariz": ["Inhalá por la nariz.", "Tomá aire.", "Aspirá."],
+        "inhala_boca": ["Inhalá por la boca.", "Tomá aire.", "Aspirá."],
+        "exhala_boca": ["Exhalá por la boca.", "Liberá el aire.", "Sacá el aire.", "Soltá."],
+        "exhala_nariz": ["Exhalá por la nariz.", "Liberá el aire.", "Soltá."],
+        "sostene": ["Sostené.", "Quedate.", "Mantené."],
+        "pausa": ["Pausa.", "Esperá."],
+        "zumba": ["Zumbá.", "Zumbá suave."],
+        "inhala_izq": ["Inhalá por la izquierda.", "Tomá aire por la izquierda."],
+        "exhala_der": ["Exhalá por la derecha.", "Soltá por la derecha."],
+        "inhala_der": ["Inhalá por la derecha.", "Tomá aire por la derecha."],
+        "exhala_izq": ["Exhalá por la izquierda.", "Soltá por la izquierda."],
+        "d_exhala": ["Exhalá.", "Soltá.", "Liberá."],
+        "d_inhala": ["Inhalá.", "Tomá aire."],
+        "hito_sube": ["Subí.", "Seguí subiendo."],
+        "hito_tope": ["Arriba.", "Llegaste arriba."],
+        "hito_baja": ["Bajá.", "Seguí bajando."]
       },
       "fases": {
         "inhala": {
@@ -125,17 +130,22 @@
         "10": "diez"
       },
       "palabras": {
-        "inhala": "Inhalá.",
-        "exhala": "Exhalá.",
-        "sostene": "Sostené.",
-        "pausa": "Pausa.",
-        "zumba": "Zumbá.",
-        "inhala_izq": "Inhalá, izquierda.",
-        "exhala_der": "Exhalá, derecha.",
-        "inhala_der": "Inhalá, derecha.",
-        "exhala_izq": "Exhalá, izquierda.",
-        "d_exhala": "Exhalá.",
-        "d_inhala": "Inhalá."
+        "inhala_nariz": ["Inhalá por la nariz.", "Tomá aire.", "Aspirá."],
+        "inhala_boca": ["Inhalá por la boca.", "Tomá aire.", "Aspirá."],
+        "exhala_boca": ["Exhalá por la boca.", "Liberá el aire.", "Sacá el aire.", "Soltá."],
+        "exhala_nariz": ["Exhalá por la nariz.", "Liberá el aire.", "Soltá."],
+        "sostene": ["Sostené.", "Quedate.", "Mantené."],
+        "pausa": ["Pausa.", "Esperá."],
+        "zumba": ["Zumbá.", "Zumbá suave."],
+        "inhala_izq": ["Inhalá por la izquierda.", "Tomá aire por la izquierda."],
+        "exhala_der": ["Exhalá por la derecha.", "Soltá por la derecha."],
+        "inhala_der": ["Inhalá por la derecha.", "Tomá aire por la derecha."],
+        "exhala_izq": ["Exhalá por la izquierda.", "Soltá por la izquierda."],
+        "d_exhala": ["Exhalá.", "Soltá.", "Liberá."],
+        "d_inhala": ["Inhalá.", "Tomá aire."],
+        "hito_sube": ["Subí.", "Seguí subiendo."],
+        "hito_tope": ["Arriba.", "Llegaste arriba."],
+        "hito_baja": ["Bajá.", "Seguí bajando."]
       },
       "fases": {
         "inhala": {

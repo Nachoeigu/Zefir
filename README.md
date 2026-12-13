@@ -21,7 +21,7 @@ Cada sesión tiene cuatro momentos:
 
 1. **Intro** (≈ 15–40 s): la voz explica la técnica. El timer no corre; hay un botón *Saltar intro*.
 2. **"Empezamos."**: recién cuando termina esta frase arranca el timer y la primera indicación.
-3. **Práctica**: indicaciones de fase que **se van adelgazando** (primeros ciclos completas, después breves, después silencio salvo cada tanto), más *check-ins* a lo largo de la sesión y un aviso cuando faltan ~25 s. Micaela y Felipe tienen frases distintas. En *Personalizar* se elige cuánta guía: Equilibrada, Acompañada o Mínima.
+3. **Práctica**: por defecto la voz dice solo la **acción con su ruta** ("Inhalá por la nariz", "Exhalá por la boca", "Sostené"…) y el **conteo** de segundos. Las frases explicativas largas están apagadas; se activan en *Personalizar → Frases entre indicaciones* y aparecen cada tanto. También hay *check-ins* a lo largo de la sesión y un aviso cuando faltan ~25 s. Micaela y Felipe tienen frases distintas. En *Personalizar* se elige cuánta guía: Equilibrada, Acompañada o Mínima.
 4. **Cierre**: una frase propia de cada técnica.
 
 Al tocar *Repetir* se omite la intro (pero se dice "Empezamos"). Sin voz o con *Tonos suaves*, hay 4 segundos para acomodarse y arranca.
@@ -30,7 +30,7 @@ Al tocar *Repetir* se omite la intro (pero se dice "Empezamos"). Sin voz o con *
 
 Editá `data/guiones.json`. Cada práctica tiene, por voz: `intro`, `fases` (listas `completo` y `breve`), `checkins`, `ultimos` y `cierre`. Si una fase no tiene frases propias usa las de `comun`.
 Las frases de fase tienen que ser cortas: deben terminar antes de que empiece la fase siguiente.
-El conteo de segundos acompaña al contador de pantalla y se puede apagar en *Personalizar sesión*. Cada fase dice su palabra (`comun.<voz>.palabras`: "Inhalá", "Exhalá"…) y después un número por segundo (`comun.<voz>.numeros`) en el momento exacto en que cambia el contador; el total de la fase queda en pantalla para no pisar el primer número. Mientras está activo reemplaza a la frase larga de la fase. Una fase sin palabra no se cuenta, y `sin_conteo: true` lo apaga en una técnica.
+El conteo de segundos acompaña al contador de pantalla y se puede apagar en *Personalizar sesión*. Cada fase dice su acción (`comun.<voz>.palabras`: listas con rutas y sinónimos como "Inhalá por la nariz", "Liberá el aire", "Sostené") y después un número por segundo (`comun.<voz>.numeros`) en el momento exacto en que cambia el contador; el total de la fase queda en pantalla para no pisar el primer número. La ruta de la exhalación sigue el check *Exhalar por la nariz*. Si la acción dura más de un segundo, el conteo corre su inicio para no encimar el 5 con el 4. Una fase sin acción no se cuenta, y `sin_conteo: true` lo apaga en una técnica.
 
 ```bash
 python3 scripts/validar_guiones.py          # estima la duración de cada frase contra el tiempo de su fase (necesita node)
@@ -48,7 +48,13 @@ python3 -m venv .venv
 .venv/bin/python scripts/generate_voice_cartesia.py --listar
 ```
 
-El script escribe en `assets/audio/voices_cartesia/` para no romper la voz anterior. Cuando están todos los clips, se reemplaza `assets/audio/voices/` por esa carpeta. Las intros y cierres van a velocidad 0.75; las indicaciones de fase y el conteo, a 0.9 para entrar en su tiempo.
+El script escribe en `assets/audio/voices_cartesia/` para no romper la voz anterior. Cuando están todos los clips, se reemplaza `assets/audio/voices/` por esa carpeta. Velocidades: intros, check-ins, cierres, números y palabras de conteo a **0.75**; acciones ("Inhalá por la nariz", "Exhalá por la boca") a **1.15** para entrar antes del primer número; indicaciones de fase a **0.9**.
+
+Para regenerar solo las acciones y sinónimos:
+
+```bash
+.venv/bin/python scripts/generate_voice_cartesia.py --voz elena,tomas --palabras
+```
 
 Alternativa con Edge TTS (gratis, sin clave; escribe en `assets/audio/voices_edge/`, no pisa la voz activa):
 

@@ -374,13 +374,14 @@ const estado = {
   ultimosDicho: false,
   ultimosHabilitado: false,
   ultimoIdx: {},
+  ultimaPalabra: {},
   conteo: null,
   tab: "todas"
 };
 
 /* ============================ Audio ============================ */
 const AUDIO_DIR = "assets/audio/voices/";
-const GUIONES_URL = "data/guiones.json?v=21";
+const GUIONES_URL = "data/guiones.json?v=22";
 const ULTIMOS_SEG = 25;            // la voz avisa "ya casi" cuando faltan ~25 s
 const PRELUDIO_MAX_MS = 90000;     // tope de seguridad: si un audio se traba, la práctica arranca igual
 let GUIONES = null;                // guiones de voz (data/guiones.json)
@@ -534,7 +535,22 @@ function guionActual() {
   return sc ? { clave: clave, voz: voz, sc: sc } : null;
 }
 
-function urlClip(voz, carpeta, archivo) { return AUDIO_DIR + voz + "/" + carpeta + "/" + archivo + "?v=21"; }
+function urlClip(voz, carpeta, archivo) { return AUDIO_DIR + voz + "/" + carpeta + "/" + archivo + "?v=22"; }
+function frasesActivas() { return $("check-frases").checked; }
+function clavePalabra(f, cue) {
+  if (cue === "inhala") {
+    const t = (f.texto || "").toLowerCase();
+    return t.indexOf("boca") >= 0 && t.indexOf("nariz") < 0 ? "inhala_boca" : "inhala_nariz";
+  }
+  if (cue === "exhala") return $("check-nariz").checked ? "exhala_nariz" : "exhala_boca";
+  return cue;
+}
+function elegirPalabra(clave, n) {
+  let i = Math.floor(Math.random() * n);
+  if (n > 1 && i === estado.ultimaPalabra[clave]) i = (i + 1) % n;
+  estado.ultimaPalabra[clave] = i;
+  return i;
+}
 
 function poolDe(g, cue) {
   if (g.sc.fases && g.sc.fases[cue]) return { carpeta: g.clave, pool: g.sc.fases[cue] };
@@ -561,7 +577,11 @@ function urlsDeGuion(g) {
   (g.sc.checkins || []).forEach(function (_, i) { add(g.clave, "ci" + (i + 1) + ".mp3"); });
   Object.keys(g.sc.fases || {}).forEach(function (cue) { addPool(g.clave, cue, g.sc.fases[cue]); });
   const comun = GUIONES.comun[g.voz];
-  Object.keys(comun.palabras || {}).forEach(function (k) { add("comun", "w_" + k + ".mp3"); });
+  Object.keys(comun.palabras || {}).forEach(function (k) {
+    const valor = comun.palabras[k];
+    const arr = Array.isArray(valor) ? valor : [valor];
+    arr.forEach(function (_, i) { add("comun", "w_" + k + "_" + (i + 1) + ".mp3"); });
+  });
   const usados = {};
   fasesDe(estado.practica, estado.varianteIdx).forEach(function (f) {
     const cue = ("cue" in f) ? f.cue : f.audio;
@@ -745,16 +765,26 @@ function reproducirFase(f) {
   if (decirPendientes(f, g)) return;
   const cue = ("cue" in f) ? f.cue : f.audio;
   if (!cue) return;
-  if (iniciarConteo(f, cue, g)) return;                         // con el conteo activo, la palabra + los números reemplazan a la frase
   const r = poolDe(g, cue);
-  if (!r) return;
-  const hito = cue.indexOf("hito_") === 0;                     // los hitos de la escalera siempre suenan
-  const tipo = hito ? "completo" : tipoLinea(r.pool, estado.ciclos);
-  if (!tipo) return;
-  const lista = r.pool[tipo];
-  if (!lista || !lista.length) return;
-  const i = elegirIndice(cue, tipo, lista.length);
-  hablar(urlClip(g.voz, r.carpeta, "f_" + cue + "_" + (tipo === "breve" ? "b" : "c") + (i + 1) + ".mp3"), { prio: 1, onfail: campana });
+  const hito = cue.indexOf("hito_") === 0;
+  const tipo = r ? (hito ? "completo" : tipoLinea(r.pool, estado.ciclos)) : null;
+  const conFrases = frasesActivas() && r && tipo && (hito || estado.ciclos % 3 === 0);
+  if (conFrases) {
+    const lista = r.pool[tipo];
+    if (lista && lista.length) {
+      const i = elegirIndice(cue, tipo, lista.length);
+      hablar(urlClip(g.voz, r.carpeta, "f_" + cue + "_" + (tipo === "breve" ? "b" : "c") + (i + 1) + ".mp3"), { prio: 1, onfail: campana });
+      return;
+    }
+  }
+  if (iniciarConteo(f, cue, g)) return;                         // acción + números; el total queda en pantalla
+  if (decirAccion(f, cue, g)) return;
+  if (r && tipo) {                                             // fallback si el cue no tiene palabra propia
+    const lista = r.pool[tipo];
+    if (!lista || !lista.length) return;
+    const i = elegirIndice(cue, tipo, lista.length);
+    hablar(urlClip(g.voz, r.carpeta, "f_" + cue + "_" + (tipo === "breve" ? "b" : "c") + (i + 1) + ".mp3"), { prio: 1, onfail: campana });
+  }
 }
 
 /* ---- Conteo hablado, sincronizado con el contador de pantalla ----
@@ -783,15 +813,17 @@ function iniciarConteo(f, cue, g) {
   estado.conteo = null;
   if (!conteoActivo() || g.sc.sin_conteo) return false;
   const palabras = (GUIONES.comun[g.voz] || {}).palabras || {};
-  if (!palabras[cue] || f.seg < CONTEO_MIN_SEG || cue.indexOf("hito_") === 0) return false;
+  const clave = clavePalabra(f, cue);
+  const variantes = Array.isArray(palabras[clave]) ? palabras[clave] : (palabras[clave] ? [palabras[clave]] : []);
+  if (!variantes.length || f.seg < CONTEO_MIN_SEG || cue.indexOf("hito_") === 0) return false;
   const T = f.seg;
   const entero = Math.floor(T) === T;
   const eventos = [{ t: 0, palabra: true }];
   for (let n = Math.min(Math.floor(T), 10); n >= 1; n--) {
-    if (entero && n === T) continue;                            // el total ya sale pegado a la palabra
+    if (entero && n === T) continue;                            // el total queda en pantalla
     eventos.push({ t: T - n, n: n });
   }
-  estado.conteo = { cue: cue, voz: g.voz, T: T, eventos: eventos, i: 0 };
+  estado.conteo = { cue: cue, clave: clave, palabraIdx: elegirPalabra(clave, variantes.length), voz: g.voz, T: T, eventos: eventos, i: 0, offset: 0 };
   conteoTick();                                                 // la palabra sale ya, sin esperar al próximo tick
   return true;
 }
@@ -799,7 +831,25 @@ function iniciarConteo(f, cue, g) {
 function decirEventoConteo(c, e) {
   const num = function (n) { return urlClip(c.voz, "comun", "n_" + n + ".mp3"); };
   if (!e.palabra) { hablar(num(e.n), { prio: 1 }); return; }
-  hablar(urlClip(c.voz, "comun", "w_" + c.cue + ".mp3"), { prio: 1 });
+  hablar(urlClip(c.voz, "comun", "w_" + c.clave + "_" + (c.palabraIdx + 1) + ".mp3"), {
+    prio: 1,
+    onend: function () {
+      if (estado.conteo !== c) return;
+      const d = vozEl && isFinite(vozEl.duration) ? vozEl.duration : 0;
+      c.offset = Math.max(0, Math.min(0.6, d - 1));             // si la acción dura más de 1 s, corre el conteo para no pisar 5 con 4
+    }
+  });
+}
+
+function decirAccion(f, cue, g) {
+  if ($("select-guia").value === "minima") return false;
+  const palabras = (GUIONES.comun[g.voz] || {}).palabras || {};
+  const clave = clavePalabra(f, cue);
+  const variantes = Array.isArray(palabras[clave]) ? palabras[clave] : (palabras[clave] ? [palabras[clave]] : []);
+  if (!variantes.length) return false;
+  const i = elegirPalabra(clave, variantes.length);
+  hablar(urlClip(g.voz, "comun", "w_" + clave + "_" + (i + 1) + ".mp3"), { prio: 1 });
+  return true;
 }
 
 function conteoTick() {
@@ -809,8 +859,9 @@ function conteoTick() {
   const transcurrido = c.T * 1000 - estado.faseRestanteMs;
   while (c.i < c.eventos.length) {
     const e = c.eventos[c.i];
-    if (transcurrido < e.t * 1000 - CONTEO_ADELANTO_MS) return;
-    if (transcurrido > e.t * 1000 + CONTEO_TOLERANCIA_MS) { c.i++; continue; }   // llegó tarde: no se dice
+    const objetivo = (e.t + (c.offset || 0)) * 1000;
+    if (transcurrido < objetivo - CONTEO_ADELANTO_MS) return;
+    if (transcurrido > objetivo + CONTEO_TOLERANCIA_MS) { c.i++; continue; }   // llegó tarde: no se dice
     if (vozOcupada()) return;                                   // espera a que termine lo que suena; no lo corta
     c.i++;
     decirEventoConteo(c, e);
@@ -1574,6 +1625,7 @@ function guardarPreferencias() {
       ambiente: $("check-ambiente").checked,
       tonos: $("check-tonos").checked,
       contar: $("check-contar").checked,
+      frases: $("check-frases").checked,
       ojos: $("check-ojos").checked
     }));
   } catch (e) {}
@@ -1589,6 +1641,7 @@ function cargarPreferencias() {
   if (typeof p.ambiente === "boolean") $("check-ambiente").checked = p.ambiente;
   if (typeof p.tonos === "boolean") $("check-tonos").checked = p.tonos;
   if (typeof p.contar === "boolean") $("check-contar").checked = p.contar;
+  if (typeof p.frases === "boolean") $("check-frases").checked = p.frases;
   if (typeof p.ojos === "boolean") $("check-ojos").checked = p.ojos;
 }
 
@@ -1684,7 +1737,7 @@ function init() {
 
   $("btn-probar-voz").addEventListener("click", probarVoz);
 
-  ["check-voz", "select-voz", "select-guia", "vol-voz", "vol-ambiente", "check-ambiente", "check-tonos", "check-contar", "check-ojos"].forEach(function (id) {
+  ["check-voz", "select-voz", "select-guia", "vol-voz", "vol-ambiente", "check-ambiente", "check-tonos", "check-contar", "check-frases", "check-ojos"].forEach(function (id) {
     $(id).addEventListener("change", function () {
       guardarPreferencias();
       if (id === "check-ojos" && estado.corriente) document.body.classList.toggle("ojos-cerrados", $("check-ojos").checked);

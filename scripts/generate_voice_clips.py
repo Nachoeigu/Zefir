@@ -57,8 +57,10 @@ def listar_clips(datos, voz, solo=None):
         out.append(("comun", k + ".mp3", c[k], "largo", k))
     for n, texto in sorted((c.get("numeros") or {}).items(), key=lambda kv: int(kv[0])):
         out.append(("comun", "n_%s.mp3" % n, texto, "numero", "numero"))
-    for cue, texto in (c.get("palabras") or {}).items():
-        out.append(("comun", "w_%s.mp3" % cue, texto, "numero", "palabra"))
+    for cue, valor in (c.get("palabras") or {}).items():
+        textos = valor if isinstance(valor, list) else [valor]
+        for i, texto in enumerate(textos, 1):
+            out.append(("comun", "w_%s_%d.mp3" % (cue, i), texto, "palabra", "palabra"))
     fases("comun", c["fases"])
     for clave, porvoz in datos["practicas"].items():
         if solo and clave != solo and not clave.startswith(solo + "-"):
@@ -108,7 +110,7 @@ def duracion(ruta):
 
 
 async def sintetizar(edge_tts, cfg, texto, ruta, tipo, sem):
-    rate = cfg["rate_cue"] if tipo in ("cue", "numero") else cfg["rate"]
+    rate = cfg["rate_cue"] if tipo in ("cue", "numero", "palabra") else cfg["rate"]
     async with sem:
         for intento in range(1, 4):
             try:
