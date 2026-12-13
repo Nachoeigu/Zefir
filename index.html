@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -153,112 +153,76 @@
 
         <details class="personalizar" id="personalizar">
           <summary>Personalizar sesión</summary>
-          <div class="personalizar-grid">
-            <div class="personalizar-bloque">
+          <div class="ajustes">
+            <div class="ajuste ajuste-guia">
+              <div class="ajuste-head">
+                <h3>Guía</h3>
+                <p>Cuánto acompaña la voz durante la práctica.</p>
+              </div>
+              <div id="pills-guia" class="pills pills-guia" role="group" aria-label="Modo de guía"></div>
+              <select id="select-guia" class="solo-logica" aria-label="Modo de guía" tabindex="-1">
+                <option value="esencial_conteo" selected>Esencial + conteo</option>
+                <option value="esencial">Esencial, sin conteo</option>
+                <option value="guiado">Guiado, con frases</option>
+                <option value="tonos">Solo tonos, sin voz</option>
+              </select>
+            </div>
+
+            <div class="ajuste">
+              <div class="ajuste-head">
+                <h3>Voz</h3>
+                <p>Quién te guía y a qué volumen.</p>
+              </div>
+              <div class="ajuste-fila">
+                <select id="select-voz" aria-label="Voz guiada">
+                  <option value="elena">Micaela (Argentina)</option>
+                  <option value="tomas">Felipe (Argentina)</option>
+                </select>
+                <button id="btn-probar-voz" class="boton ghost-sm" type="button">Probar voz</button>
+              </div>
+              <label class="slider-fila" for="vol-voz">
+                <span>Volumen de la voz</span>
+                <output data-vol="voz" for="vol-voz">70</output>
+                <input type="range" id="vol-voz" min="0" max="100" value="70" aria-label="Volumen de la voz">
+              </label>
+            </div>
+
+            <div class="ajuste">
+              <div class="ajuste-head">
+                <h3>Detalles</h3>
+                <p>Postura y salida del aire.</p>
+              </div>
               <span class="campo-label">Postura</span>
               <div id="pills-postura" class="pills" role="group" aria-label="Postura"></div>
-            </div>
-
-            <div class="personalizar-bloque audio-bloque">
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-guia">Modo de guía</label>
-                <div class="audio-controles">
-                  <select id="select-guia" aria-label="Modo de guía">
-                    <option value="esencial_conteo" selected>Esencial + conteo</option>
-                    <option value="esencial">Esencial, sin conteo</option>
-                    <option value="guiado">Guiado, con frases</option>
-                    <option value="tonos">Solo tonos, sin voz</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-intro">Intro de audio</label>
-                <div class="audio-controles">
-                  <select id="select-intro" aria-label="Intro de audio">
-                    <option value="directo" selected>Directo al ejercicio</option>
-                    <option value="breve">Breve: postura</option>
-                    <option value="completa">Explicación completa</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-conteo-direccion">Conteo</label>
-                <div class="audio-controles">
-                  <select id="select-conteo-direccion" aria-label="Dirección del conteo">
-                    <option value="regresivo" selected>Regresivo</option>
-                    <option value="ascendente">Ascendente</option>
-                    <option value="apagado">Apagado</option>
-                  </select>
-                  <select id="select-conteo-cadencia" aria-label="Cadencia del conteo">
-                    <option value="espaciado" selected>Espaciado</option>
-                    <option value="cada_segundo">Cada segundo</option>
-                    <option value="ultimos_3">Últimos 3 s</option>
-                    <option value="pulso">Pulso</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-checkins">Check-ins</label>
-                <div class="audio-controles">
-                  <select id="select-checkins" aria-label="Check-ins">
-                    <option value="off" selected>Desactivados</option>
-                    <option value="final">Solo aviso final y cierre</option>
-                    <option value="on">Activados</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-ruta-hablada">Nombrar la ruta</label>
-                <div class="audio-controles">
-                  <select id="select-ruta-hablada" aria-label="Nombrar la ruta">
-                    <option value="inicio" selected>Solo al empezar</option>
-                    <option value="siempre">En cada ciclo</option>
-                    <option value="nunca">Nunca</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <span class="campo-inline" id="etiqueta-sonidos">Sonidos de fondo</span>
-                <div class="audio-controles">
-                  <div class="sonidos-chips" role="group" aria-labelledby="etiqueta-sonidos">
-                    <label class="sonido-chip"><input type="checkbox" data-sonido="mar"><span>Mar</span></label>
-                    <label class="sonido-chip"><input type="checkbox" data-sonido="pajaros"><span>Pájaros</span></label>
-                    <label class="sonido-chip"><input type="checkbox" data-sonido="lluvia" checked><span>Lluvia</span></label>
-                    <label class="sonido-chip"><input type="checkbox" data-sonido="viento"><span>Viento</span></label>
-                    <label class="sonido-chip"><input type="checkbox" data-sonido="fuego"><span>Fuego</span></label>
-                    <label class="sonido-chip"><input type="checkbox" data-sonido="drone"><span>Drone</span></label>
-                  </div>
-                  <label class="vol-inline">Vol <input type="range" id="vol-ambiente" min="0" max="100" value="40" aria-label="Volumen del ambiente"></label>
-                </div>
-              </div>
-
-              <div class="audio-fila">
-                <label class="check" for="check-ambiente"><input type="checkbox" id="check-ambiente" checked><span class="switch" aria-hidden="true"></span>Sonido ambiente</label>
-                <label class="vol-inline">Tonos <input type="range" id="vol-tonos" min="0" max="100" value="75" aria-label="Volumen de los tonos"></label>
-              </div>
-
-              <div class="audio-fila">
-                <label class="campo-inline" for="select-voz">Voz</label>
-                <div class="audio-controles">
-                  <select id="select-voz" aria-label="Voz guiada">
-                    <option value="elena">Micaela (Argentina)</option>
-                    <option value="tomas">Felipe (Argentina)</option>
-                  </select>
-                  <label class="vol-inline">Vol <input type="range" id="vol-voz" min="0" max="100" value="70" aria-label="Volumen de la voz"></label>
-                  <button id="btn-probar-voz" class="boton ghost-sm" type="button">Probar</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="personalizar-bloque opciones-bloque">
               <label class="check" for="check-nariz"><input type="checkbox" id="check-nariz" checked><span class="switch" aria-hidden="true"></span>Exhalar por la nariz</label>
               <span class="audio-hint" id="ruta-fija">Elegí la salida: nariz o boca.</span>
-              <label class="check" for="check-ojos"><input type="checkbox" id="check-ojos"><span class="switch" aria-hidden="true"></span>Ojos cerrados (pantalla más oscura)</label>
+            </div>
+
+            <div class="ajuste ajuste-fondo">
+              <div class="ajuste-head">
+                <h3>Fondo</h3>
+                <p>Combiná sonidos sintetizados; suenan por debajo de la voz.</p>
+              </div>
+              <div class="sonidos-chips" role="group" aria-label="Sonidos de fondo">
+                <label class="sonido-chip"><input type="checkbox" data-sonido="mar"><span>Mar</span></label>
+                <label class="sonido-chip"><input type="checkbox" data-sonido="pajaros"><span>Pájaros</span></label>
+                <label class="sonido-chip"><input type="checkbox" data-sonido="lluvia" checked><span>Lluvia</span></label>
+                <label class="sonido-chip"><input type="checkbox" data-sonido="viento"><span>Viento</span></label>
+                <label class="sonido-chip"><input type="checkbox" data-sonido="fuego"><span>Fuego</span></label>
+                <label class="sonido-chip"><input type="checkbox" data-sonido="drone"><span>Drone</span></label>
+              </div>
+              <div class="ajuste-sliders">
+                <label class="slider-fila" for="vol-ambiente">
+                  <span>Volumen del fondo</span>
+                  <output data-vol="ambiente" for="vol-ambiente">40</output>
+                  <input type="range" id="vol-ambiente" min="0" max="100" value="40" aria-label="Volumen del ambiente">
+                </label>
+                <label class="slider-fila" for="vol-tonos">
+                  <span>Tonos de inicio y cierre</span>
+                  <output data-vol="tonos" for="vol-tonos">75</output>
+                  <input type="range" id="vol-tonos" min="0" max="100" value="75" aria-label="Volumen de los tonos">
+                </label>
+              </div>
             </div>
           </div>
         </details>
@@ -428,17 +392,17 @@
         <label class="panel-volumen-fila" for="vol-voz-sesion">
           <span>Voz</span>
           <input type="range" id="vol-voz-sesion" min="0" max="100" value="70">
-          <output for="vol-voz-sesion">70</output>
+          <output data-vol="voz" for="vol-voz-sesion">70</output>
         </label>
         <label class="panel-volumen-fila" for="vol-ambiente-sesion">
           <span>Ambiente</span>
           <input type="range" id="vol-ambiente-sesion" min="0" max="100" value="40">
-          <output for="vol-ambiente-sesion">40</output>
+          <output data-vol="ambiente" for="vol-ambiente-sesion">40</output>
         </label>
         <label class="panel-volumen-fila" for="vol-tonos-sesion">
           <span>Tonos</span>
           <input type="range" id="vol-tonos-sesion" min="0" max="100" value="75">
-          <output for="vol-tonos-sesion">75</output>
+          <output data-vol="tonos" for="vol-tonos-sesion">75</output>
         </label>
       </div>
     </div>
@@ -453,6 +417,6 @@
       });
     }
   </script>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>
