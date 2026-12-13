@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=20">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -420,6 +420,28 @@
         <button class="boton ghost-claro" type="button" id="btn-cerrar-sesion">Cerrar</button>
       </div>
     </div>
+
+    <div id="panel-volumen" class="panel-volumen">
+      <button id="btn-volumen" class="panel-volumen-tab" type="button" aria-expanded="false" aria-controls="panel-volumen-cuerpo">Volúmenes</button>
+      <div id="panel-volumen-cuerpo" class="panel-volumen-cuerpo" aria-hidden="true">
+        <p class="panel-volumen-titulo">Volúmenes</p>
+        <label class="panel-volumen-fila" for="vol-voz-sesion">
+          <span>Voz</span>
+          <input type="range" id="vol-voz-sesion" min="0" max="100" value="70">
+          <output for="vol-voz-sesion">70</output>
+        </label>
+        <label class="panel-volumen-fila" for="vol-ambiente-sesion">
+          <span>Ambiente</span>
+          <input type="range" id="vol-ambiente-sesion" min="0" max="100" value="40">
+          <output for="vol-ambiente-sesion">40</output>
+        </label>
+        <label class="panel-volumen-fila" for="vol-tonos-sesion">
+          <span>Tonos</span>
+          <input type="range" id="vol-tonos-sesion" min="0" max="100" value="75">
+          <output for="vol-tonos-sesion">75</output>
+        </label>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -431,6 +453,6 @@
       });
     }
   </script>
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

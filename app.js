@@ -793,6 +793,37 @@ function frasesActivas() { return esGuiado(); }
 function nombreVoz() { return $("select-voz").value === "tomas" ? "Felipe" : "Micaela"; }
 function volumenVoz() { return (parseFloat($("vol-voz").value) || 0) / 100; }
 function volumenTonos() { return (parseFloat($("vol-tonos").value) || 75) / 100; }
+
+const VOLUMENES = { voz: "vol-voz", ambiente: "vol-ambiente", tonos: "vol-tonos" };
+function pintarVolumen(clave, valor) {
+  const n = Math.max(0, Math.min(100, Math.round(parseFloat(valor) || 0)));
+  [$(VOLUMENES[clave]), $("vol-" + clave + "-sesion")].forEach(function (el) {
+    if (el) el.value = n;
+  });
+  const salida = document.querySelector('output[for="vol-' + clave + '-sesion"]');
+  if (salida) salida.textContent = n;
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  if (clave === "voz" && vozBus) vozBus.gain.setTargetAtTime(n / 100, t, 0.05);
+  if (clave === "ambiente" && ambienteGain) ambienteGain.gain.setTargetAtTime((n / 100) * 0.3, t, 0.1);
+  if (clave === "tonos" && chimeGain) chimeGain.gain.setTargetAtTime((n / 100) * 0.63, t, 0.05);
+}
+function aplicarVolumen(clave, valor) {
+  pintarVolumen(clave, valor);
+  guardarPreferencias();
+}
+function sincronizarVolumenes() {
+  Object.keys(VOLUMENES).forEach(function (k) {
+    pintarVolumen(k, $(VOLUMENES[k]).value);
+  });
+}
+function panelVolumenAbierto(abierto) {
+  const panel = $("panel-volumen");
+  if (!panel) return;
+  panel.classList.toggle("abierto", abierto);
+  $("btn-volumen").setAttribute("aria-expanded", abierto ? "true" : "false");
+  $("panel-volumen-cuerpo").setAttribute("aria-hidden", abierto ? "false" : "true");
+}
 function rutaHablada() { return ($("select-ruta-hablada") && $("select-ruta-hablada").value) || "inicio"; }
 function direccionConteo() { return ($("select-conteo-direccion") && $("select-conteo-direccion").value) || "regresivo"; }
 function cadenciaConteo() { return ($("select-conteo-cadencia") && $("select-conteo-cadencia").value) || "espaciado"; }
@@ -1631,6 +1662,8 @@ function iniciarSesion(opciones) {
   $("resumen").classList.add("hidden");
   document.body.classList.add("en-sesion");
   document.body.classList.toggle("ojos-cerrados", $("check-ojos").checked);
+  sincronizarVolumenes();
+  panelVolumenAbierto(false);
   fondoInerte(true);
   $("btn-pausar").textContent = "Pausar";
 
@@ -1982,6 +2015,7 @@ function cerrarSesion() {
   $("sesion").classList.add("hidden");
   $("sesion").setAttribute("aria-hidden", "true");
   $("resumen").classList.add("hidden");
+  panelVolumenAbierto(false);
   document.body.classList.remove("en-sesion", "ojos-cerrados", "revelar");
   fondoInerte(false);
   $("circulo").classList.remove("libre");
@@ -2088,6 +2122,7 @@ function cargarPreferencias() {
 /* ============================ Init ============================ */
 function init() {
   cargarPreferencias();
+  sincronizarVolumenes();
   renderAtajos();
   renderTabs();
   renderTarjetas();
@@ -2177,6 +2212,18 @@ function init() {
 
   $("btn-probar-voz").addEventListener("click", probarVoz);
 
+  Object.keys(VOLUMENES).forEach(function (clave) {
+    $("vol-" + clave + "-sesion").addEventListener("input", function () {
+      aplicarVolumen(clave, this.value);
+    });
+  });
+  $("btn-volumen").addEventListener("click", function () {
+    panelVolumenAbierto(!$("panel-volumen").classList.contains("abierto"));
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#panel-volumen")) panelVolumenAbierto(false);
+  });
+
   ["select-voz", "select-guia", "select-intro", "select-conteo-direccion",
     "select-conteo-cadencia", "select-checkins", "select-ruta-hablada",
     "vol-voz", "vol-ambiente", "vol-tonos", "check-ambiente", "check-nariz", "check-ojos"].forEach(function (id) {
@@ -2185,12 +2232,9 @@ function init() {
         if ($("select-guia").value === "guiado" && $("select-intro").value === "directo") $("select-intro").value = "breve";
         if (($("select-guia").value === "esencial" || $("select-guia").value === "esencial_conteo") && $("select-intro").value === "breve") $("select-intro").value = "directo";
       }
-      if (id === "vol-voz" && vozBus) vozBus.gain.setTargetAtTime(volumenVoz(), audioCtx.currentTime, 0.05);
-      if (id === "vol-ambiente" && ambienteGain && audioCtx) {
-        const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
-        ambienteGain.gain.setTargetAtTime(vol * 0.3, audioCtx.currentTime, 0.1);
-      }
-      if (id === "vol-tonos" && chimeGain) chimeGain.gain.setTargetAtTime(volumenTonos() * 0.63, audioCtx.currentTime, 0.05);
+      if (id === "vol-voz") aplicarVolumen("voz", $("vol-voz").value);
+      if (id === "vol-ambiente") aplicarVolumen("ambiente", $("vol-ambiente").value);
+      if (id === "vol-tonos") aplicarVolumen("tonos", $("vol-tonos").value);
       if (id === "check-ambiente") {
         if ($("check-ambiente").checked) iniciarAmbiente(); else detenerAmbiente();
       }
