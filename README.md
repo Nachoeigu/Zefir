@@ -9,7 +9,7 @@ Guía y entrenador de respiración suave: 15 prácticas curadas, círculo animad
 - `index.html` / `styles.css` — presentación, biblioteca con carrusel y modo focus de sesión.
 - `app.js` — catálogo de prácticas, carrusel, entrenador, herramientas, voz y audio.
 - `data/guiones.json` — **fuente única de lo que dicen Elena y Tomás**: intro, indicaciones de cada fase, check-ins, aviso final y cierre de cada práctica.
-- `assets/audio/voices/{elena,tomas}/<práctica>/` — clips MP3 generados a partir de los guiones (570 clips en total).
+- `assets/audio/voices/{elena,tomas}/<práctica>/` — clips MP3 generados a partir de los guiones (590: 570 de guiones + 20 números de conteo).
 - `scripts/generate_voice_clips.py` — genera los clips con [edge-tts](https://pypi.org/project/edge-tts/).
 - `scripts/validar_guiones.py` — chequea que cada frase entre en el tiempo de su fase.
 - `manifest.json` / `service-worker.js` — app instalable y caché offline.
@@ -29,6 +29,7 @@ Al tocar *Repetir* se omite la intro (pero se dice "Empezamos"). Sin voz o con *
 
 Editá `data/guiones.json`. Cada práctica tiene, por voz: `intro`, `fases` (listas `completo` y `breve`), `checkins`, `ultimos` y `cierre`. Si una fase no tiene frases propias usa las de `comun`.
 Las frases de fase tienen que ser cortas: deben terminar antes de que empiece la fase siguiente.
+El conteo de segundos (`uno`…`diez`) vive en `comun.<voz>.numeros`: se dice después de la indicación de cada fase, uno por segundo, y se puede apagar en *Personalizar sesión*.
 
 ```bash
 python3 scripts/validar_guiones.py          # estima la duración de cada frase contra el tiempo de su fase (necesita node)

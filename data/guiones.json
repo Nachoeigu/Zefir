@@ -26,6 +26,18 @@
       "muestra": "Hola, soy Elena. Inhalá suave por la nariz, exhalá lento y sin forzar.",
       "ultimos": "Unas respiraciones más.",
       "cierre": "Listo. Respirá normal y notá cómo estás ahora.",
+      "numeros": {
+        "1": "uno",
+        "2": "dos",
+        "3": "tres",
+        "4": "cuatro",
+        "5": "cinco",
+        "6": "seis",
+        "7": "siete",
+        "8": "ocho",
+        "9": "nueve",
+        "10": "diez"
+      },
       "fases": {
         "inhala": {
           "completo": [
@@ -82,6 +94,18 @@
       "muestra": "Hola, soy Tomás. Inhalá suave por la nariz, exhalá lento y sin forzar.",
       "ultimos": "Unas respiraciones más y terminamos.",
       "cierre": "Terminamos. Respirá normal y fijate cómo estás ahora.",
+      "numeros": {
+        "1": "uno",
+        "2": "dos",
+        "3": "tres",
+        "4": "cuatro",
+        "5": "cinco",
+        "6": "seis",
+        "7": "siete",
+        "8": "ocho",
+        "9": "nueve",
+        "10": "diez"
+      },
       "fases": {
         "inhala": {
           "completo": [
