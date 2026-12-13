@@ -2186,6 +2186,10 @@ function init() {
         if (($("select-guia").value === "esencial" || $("select-guia").value === "esencial_conteo") && $("select-intro").value === "breve") $("select-intro").value = "directo";
       }
       if (id === "vol-voz" && vozBus) vozBus.gain.setTargetAtTime(volumenVoz(), audioCtx.currentTime, 0.05);
+      if (id === "vol-ambiente" && ambienteGain && audioCtx) {
+        const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
+        ambienteGain.gain.setTargetAtTime(vol * 0.3, audioCtx.currentTime, 0.1);
+      }
       if (id === "vol-tonos" && chimeGain) chimeGain.gain.setTargetAtTime(volumenTonos() * 0.63, audioCtx.currentTime, 0.05);
       if (id === "check-ambiente") {
         if ($("check-ambiente").checked) iniciarAmbiente(); else detenerAmbiente();
