@@ -794,7 +794,6 @@ function nombreVoz() { return $("select-voz").value === "tomas" ? "Felipe" : "Mi
 function volumenVoz() { return (parseFloat($("vol-voz").value) || 0) / 100; }
 function volumenTonos() { return (parseFloat($("vol-tonos").value) || 75) / 100; }
 function rutaHablada() { return ($("select-ruta-hablada") && $("select-ruta-hablada").value) || "inicio"; }
-function retencionActual() { return ($("select-retencion") && $("select-retencion").value) || "sostene"; }
 function direccionConteo() { return ($("select-conteo-direccion") && $("select-conteo-direccion").value) || "regresivo"; }
 function cadenciaConteo() { return ($("select-conteo-cadencia") && $("select-conteo-cadencia").value) || "espaciado"; }
 function checkinsActivos() { return esGuiado() && $("select-checkins") && $("select-checkins").value === "on"; }
@@ -826,7 +825,6 @@ function guionActual() {
 
 function urlClip(voz, carpeta, archivo) { return AUDIO_DIR + voz + "/" + carpeta + "/" + archivo + "?v=22"; }
 function clavePalabra(f, cue) {
-  if (cue === "sostene") return retencionActual();
   if (cue === "otra" || cue === "tapa" || cue === "recupera" || cue === "cambia") return cue;
   if (cue.indexOf("hito_") === 0) return cue;
   const ruta = rutaResuelta(f);
@@ -841,6 +839,30 @@ function clavePalabra(f, cue) {
     return ruta === "nariz" ? "exhala_nariz" : "exhala_boca";
   }
   return cue;
+}
+
+function poolPalabras(palabras, clave) {
+  const v = palabras[clave];
+  return Array.isArray(v) ? v : (v ? [v] : []);
+}
+
+function palabrasDeAccion(g, f, cue) {
+  const palabras = (GUIONES.comun[g.voz] || {}).palabras || {};
+  if (cue === "sostene") {
+    const lista = [];
+    ["sostene", "contene"].forEach(function (k) {
+      poolPalabras(palabras, k).forEach(function (_, i) { lista.push({ clave: k, idx: i }); });
+    });
+    return lista;
+  }
+  const clave = clavePalabra(f, cue);
+  return poolPalabras(palabras, clave).map(function (_, i) { return { clave: clave, idx: i }; });
+}
+
+function elegirPalabraDeAccion(g, f, cue) {
+  const lista = palabrasDeAccion(g, f, cue);
+  if (!lista.length) return null;
+  return lista[elegirPalabra("accion_" + cue, lista.length)];
 }
 function elegirPalabra(clave, n) {
   let i = Math.floor(Math.random() * n);
@@ -1156,10 +1178,8 @@ function vozOcupada() {
 function iniciarConteo(f, cue, g) {
   estado.conteo = null;
   if (!conteoActivo() || g.sc.sin_conteo || f.contar === false) return false;
-  const palabras = (GUIONES.comun[g.voz] || {}).palabras || {};
-  const clave = clavePalabra(f, cue);
-  const variantes = Array.isArray(palabras[clave]) ? palabras[clave] : (palabras[clave] ? [palabras[clave]] : []);
-  if (!variantes.length) return false;
+  const palabra = elegirPalabraDeAccion(g, f, cue);
+  if (!palabra) return false;
   const T = f.seg;
   const cad = cadenciaConteo();
   const dir = direccionConteo();
@@ -1193,7 +1213,7 @@ function iniciarConteo(f, cue, g) {
   const pulso = cad === "pulso";
   if (pulso) crearAudio();
   estado.conteo = {
-    cue: cue, clave: clave, palabraIdx: elegirPalabra(clave, variantes.length),
+    cue: cue, clave: palabra.clave, palabraIdx: palabra.idx,
     voz: g.voz, T: T, eventos: eventos, i: 0, pulso: pulso
   };
   conteoTick();
@@ -1208,12 +1228,9 @@ function decirEventoConteo(c, e) {
 }
 
 function decirAccion(f, cue, g) {
-  const palabras = (GUIONES.comun[g.voz] || {}).palabras || {};
-  const clave = clavePalabra(f, cue);
-  const variantes = Array.isArray(palabras[clave]) ? palabras[clave] : (palabras[clave] ? [palabras[clave]] : []);
-  if (!variantes.length) return false;
-  const i = elegirPalabra(clave, variantes.length);
-  hablar(urlClip(g.voz, "comun", "w_" + clave + "_" + (i + 1) + ".mp3"), { prio: 1 });
+  const palabra = elegirPalabraDeAccion(g, f, cue);
+  if (!palabra) return false;
+  hablar(urlClip(g.voz, "comun", "w_" + palabra.clave + "_" + (palabra.idx + 1) + ".mp3"), { prio: 1 });
   return true;
 }
 
@@ -2024,7 +2041,6 @@ function guardarPreferencias() {
       voz: $("select-voz").value,
       modo: $("select-guia").value,
       intro: $("select-intro").value,
-      retencion: $("select-retencion").value,
       conteoDireccion: $("select-conteo-direccion").value,
       conteoCadencia: $("select-conteo-cadencia").value,
       checkins: $("select-checkins").value,
@@ -2051,7 +2067,6 @@ function cargarPreferencias() {
   if (!p.modo && p.tonos === true) $("select-guia").value = "tonos";
   if (p.intro) $("select-intro").value = p.intro;
   else $("select-intro").value = $("select-guia").value === "guiado" ? "breve" : "directo";
-  if (p.retencion) $("select-retencion").value = p.retencion;
   if (p.conteoDireccion) $("select-conteo-direccion").value = p.conteoDireccion;
   else if (p.contar === false) $("select-conteo-direccion").value = "apagado";
   if (p.conteoCadencia) $("select-conteo-cadencia").value = p.conteoCadencia;
@@ -2162,7 +2177,7 @@ function init() {
 
   $("btn-probar-voz").addEventListener("click", probarVoz);
 
-  ["select-voz", "select-guia", "select-intro", "select-retencion", "select-conteo-direccion",
+  ["select-voz", "select-guia", "select-intro", "select-conteo-direccion",
     "select-conteo-cadencia", "select-checkins", "select-ruta-hablada",
     "vol-voz", "vol-ambiente", "vol-tonos", "check-ambiente", "check-nariz", "check-ojos"].forEach(function (id) {
     $(id).addEventListener("change", function () {
