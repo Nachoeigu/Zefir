@@ -28,6 +28,10 @@ El conteo es regresivo por defecto: el primer número cae a los **2 s** y sigue 
 
 Al tocar *Repetir* se omite la intro (pero se dice "Empezamos"). Sin voz o con *Solo tonos*, hay 4 segundos para acomodarse y arranca.
 
+## Sonidos de fondo
+
+En *Personalizar sesión* se pueden combinar varios sonidos sintetizados en tiempo real: **mar**, **pájaros**, **lluvia**, **viento**, **fuego** y **drone**. Cada uno se prende o apaga por separado, suenan a la vez si hay varios activos y quedan por debajo de la voz. El volumen general y el interruptor *Sonido ambiente* controlan toda la mezcla, que se guarda entre sesiones. No usan archivos externos: funcionan sin conexión y no suman descargas.
+
 ## Editar lo que dicen
 
 Editá `data/guiones.json`. Cada práctica tiene, por voz: `intro`, `fases` (listas `completo` y `breve`), `checkins`, `ultimos` y `cierre`. Si una fase no tiene frases propias usa las de `comun`.

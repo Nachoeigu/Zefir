@@ -484,10 +484,9 @@ let vozDry = null;
 let vozWet = null;
 let convolver = null;
 let ambienteCreado = false;
-let ambFiltro = null;
-let ambRuidoGain = null;
-let ambEspumaGain = null;
-let ambOscGains = [];
+let sonidosAmb = {};               // clave -> { activo, salida, timer }
+let bufRosa = null;
+let bufBlanco = null;
 let vozElSource = null;
 let vozElEnBus = false;
 
@@ -534,54 +533,106 @@ function crearAmbiente() {
   if (!audioCtx || ambienteCreado) return;
   ambienteCreado = true;
 
-  const modulador = audioCtx.createGain();
-  modulador.gain.value = 0.82;
-  modulador.connect(ambienteGain);
-
   respiraGain = audioCtx.createGain();
   respiraGain.gain.value = 0.65;
-  respiraGain.connect(modulador);
+
+  const comp = audioCtx.createDynamicsCompressor();
+  comp.threshold.value = -16;
+  comp.knee.value = 14;
+  comp.ratio.value = 3;
+  comp.attack.value = 0.02;
+  comp.release.value = 0.3;
+  respiraGain.connect(comp);
+  comp.connect(ambienteGain);
 
   const dur = 6;
-  const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
-  const datos = buffer.getChannelData(0);
+  bufRosa = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+  const dRosa = bufRosa.getChannelData(0);
   let ultimo = 0;
-  for (let i = 0; i < datos.length; i++) {
+  for (let i = 0; i < dRosa.length; i++) {
     ultimo = (ultimo + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-    datos[i] = ultimo * 3.4;
+    dRosa[i] = ultimo * 3.4;
   }
-  const ruido = audioCtx.createBufferSource();
-  ruido.buffer = buffer;
-  ruido.loop = true;
-  ambFiltro = audioCtx.createBiquadFilter();
-  ambFiltro.type = "lowpass";
-  ambFiltro.frequency.value = 360;
-  ambRuidoGain = audioCtx.createGain();
-  ambRuidoGain.gain.value = 0.17;
-  ruido.connect(ambFiltro);
-  ambFiltro.connect(ambRuidoGain);
-  ambRuidoGain.connect(respiraGain);
-  ruido.start();
+  bufBlanco = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+  const dBlanco = bufBlanco.getChannelData(0);
+  for (let i = 0; i < dBlanco.length; i++) dBlanco[i] = Math.random() * 2 - 1;
 
-  const espuma = audioCtx.createBufferSource();
-  const bufferBlanco = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
-  const datosBlancos = bufferBlanco.getChannelData(0);
-  for (let i = 0; i < datosBlancos.length; i++) datosBlancos[i] = Math.random() * 2 - 1;
-  espuma.buffer = bufferBlanco;
-  espuma.loop = true;
-  const bp = audioCtx.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.frequency.value = 700;
-  bp.Q.value = 0.6;
-  ambEspumaGain = audioCtx.createGain();
-  ambEspumaGain.gain.value = 0.022;
-  espuma.connect(bp);
-  bp.connect(ambEspumaGain);
-  ambEspumaGain.connect(respiraGain);
-  espuma.start();
+  construirSonidos();
+  aplicarSonidosAmbiente();
+}
 
-  ambOscGains = [];
-  [[130.81, "sine", 0.026, -5], [196, "sine", 0.016, 4], [329.63, "triangle", 0.007, 0]].forEach(function (def) {
+function capaSonido(clave) {
+  const salida = audioCtx.createGain();
+  salida.gain.value = 0;
+  salida.connect(respiraGain);
+  let paneo = null;
+  if (audioCtx.createStereoPanner) {
+    paneo = audioCtx.createStereoPanner();
+    paneo.connect(salida);
+  }
+  sonidosAmb[clave] = { activo: false, salida: salida, paneo: paneo, timer: null };
+  return salida;
+}
+
+function bucleRuido(buffer, filtros, nivel, destino) {
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+  let nodo = src;
+  filtros.forEach(function (f) {
+    const b = audioCtx.createBiquadFilter();
+    b.type = f[0];
+    b.frequency.value = f[1];
+    if (f[2] != null) b.Q.value = f[2];
+    nodo.connect(b);
+    nodo = b;
+  });
+  const g = audioCtx.createGain();
+  g.gain.value = nivel;
+  nodo.connect(g);
+  g.connect(destino);
+  src.start();
+  return g;
+}
+
+function lfo(freq, profundidad, destino) {
+  const osc = audioCtx.createOscillator();
+  osc.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.value = profundidad;
+  osc.connect(g);
+  g.connect(destino);
+  osc.start();
+}
+
+function construirSonidos() {
+  const mar = capaSonido("mar");
+  const marMod = audioCtx.createGain();
+  marMod.gain.value = 0.55;
+  marMod.connect(mar);
+  lfo(0.075, 0.38, marMod.gain);
+  bucleRuido(bufRosa, [["lowpass", 480, 0.7]], 0.5, marMod);
+  bucleRuido(bufBlanco, [["bandpass", 1100, 0.5]], 0.045, marMod);
+
+  const lluvia = capaSonido("lluvia");
+  bucleRuido(bufBlanco, [["highpass", 800, 0.7], ["lowpass", 7000, 0.7]], 0.16, lluvia);
+  bucleRuido(bufBlanco, [["bandpass", 3200, 0.5]], 0.045, lluvia);
+
+  const viento = capaSonido("viento");
+  const vMod = audioCtx.createGain();
+  vMod.gain.value = 0.55;
+  vMod.connect(viento);
+  lfo(0.05, 0.32, vMod.gain);
+  bucleRuido(bufRosa, [["lowpass", 280, 0.6]], 0.35, vMod);
+  bucleRuido(bufBlanco, [["bandpass", 520, 1.2]], 0.028, vMod);
+
+  const fuego = capaSonido("fuego");
+  bucleRuido(bufRosa, [["lowpass", 140, 0.6]], 0.25, fuego);
+
+  capaSonido("pajaros");
+
+  const drone = capaSonido("drone");
+  [[130.81, "sine", 0.028, -5], [196, "sine", 0.016, 4], [329.63, "triangle", 0.007, 0]].forEach(function (def) {
     const osc = audioCtx.createOscillator();
     osc.type = def[1];
     osc.frequency.value = def[0];
@@ -589,36 +640,109 @@ function crearAmbiente() {
     const g = audioCtx.createGain();
     g.gain.value = def[2];
     osc.connect(g);
-    g.connect(respiraGain);
+    g.connect(drone);
     osc.start();
-    ambOscGains.push(g);
   });
-
-  const lfo = audioCtx.createOscillator();
-  lfo.frequency.value = 0.06;
-  const gLfo = audioCtx.createGain();
-  gLfo.gain.value = 0.16;
-  lfo.connect(gLfo);
-  gLfo.connect(modulador.gain);
-  lfo.start();
-  aplicarPresetAmbiente();
 }
 
-function aplicarPresetAmbiente() {
-  if (!audioCtx || !ambRuidoGain) return;
-  const preset = $("select-ambiente") ? $("select-ambiente").value : "lluvia";
-  const defs = {
-    silencio: { r: 0, e: 0, o: [0, 0, 0], f: 300 },
-    lluvia: { r: 0.17, e: 0.022, o: [0.026, 0.016, 0.007], f: 360 },
-    viento: { r: 0.11, e: 0.009, o: [0.018, 0.010, 0.004], f: 230 },
-    drone: { r: 0.055, e: 0, o: [0.05, 0.03, 0.015], f: 170 }
-  };
-  const d = defs[preset] || defs.lluvia;
+function chirrido() {
+  const capa = sonidosAmb.pajaros;
+  if (!audioCtx || !capa) return;
+  const destino = capa.paneo || capa.salida;
+  if (capa.paneo) capa.paneo.pan.value = Math.random() * 1.6 - 0.8;
+  const base = 2100 + Math.random() * 1600;
+  const n = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) {
+    const t = audioCtx.currentTime + 0.04 + i * (0.09 + Math.random() * 0.05);
+    const f = base * (1 + (Math.random() - 0.5) * 0.08);
+    const osc = audioCtx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(f, t);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.3, t + 0.05);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.9, t + 0.13);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.035, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(g);
+    g.connect(destino);
+    osc.start(t);
+    osc.stop(t + 0.18);
+  }
+}
+
+function chispa() {
+  const capa = sonidosAmb.fuego;
+  if (!audioCtx || !capa) return;
+  const dur = 0.02 + Math.random() * 0.05;
   const t = audioCtx.currentTime;
-  ambRuidoGain.gain.setTargetAtTime(d.r, t, 0.3);
-  ambEspumaGain.gain.setTargetAtTime(d.e, t, 0.3);
-  ambFiltro.frequency.setTargetAtTime(d.f, t, 0.3);
-  ambOscGains.forEach(function (g, i) { g.gain.setTargetAtTime(d.o[i] || 0, t, 0.3); });
+  const src = audioCtx.createBufferSource();
+  src.buffer = bufBlanco;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 1200 + Math.random() * 3000;
+  bp.Q.value = 2;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.015 + Math.random() * 0.05, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp);
+  bp.connect(g);
+  g.connect(capa.paneo || capa.salida);
+  if (capa.paneo) capa.paneo.pan.value = Math.random() * 1.4 - 0.7;
+  src.start(t, Math.random() * 5, dur);
+}
+
+function programarPajaros() {
+  const capa = sonidosAmb.pajaros;
+  if (!capa) return;
+  clearTimeout(capa.timer);
+  if (!capa.activo) return;
+  capa.timer = setTimeout(function () {
+    if (!capa.activo) return;
+    chirrido();
+    programarPajaros();
+  }, 2500 + Math.random() * 7000);
+}
+
+function programarFuego() {
+  const capa = sonidosAmb.fuego;
+  if (!capa) return;
+  clearTimeout(capa.timer);
+  if (!capa.activo) return;
+  capa.timer = setTimeout(function () {
+    if (!capa.activo) return;
+    chispa();
+    programarFuego();
+  }, 120 + Math.random() * 600);
+}
+
+function sonidosElegidos() {
+  return Array.prototype.filter.call(document.querySelectorAll("input[data-sonido]"), function (i) { return i.checked; })
+    .map(function (i) { return i.dataset.sonido; });
+}
+
+function marcarSonidos(lista) {
+  const set = {};
+  (lista || []).forEach(function (k) { set[k] = true; });
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-sonido]"), function (i) {
+    i.checked = !!set[i.dataset.sonido];
+  });
+  aplicarSonidosAmbiente();
+}
+
+function aplicarSonidosAmbiente() {
+  if (!audioCtx) return;
+  const elegidos = {};
+  sonidosElegidos().forEach(function (k) { elegidos[k] = true; });
+  const t = audioCtx.currentTime;
+  Object.keys(sonidosAmb).forEach(function (k) {
+    const capa = sonidosAmb[k];
+    capa.activo = !!elegidos[k];
+    capa.salida.gain.setTargetAtTime(capa.activo ? 1 : 0, t, 0.35);
+    if (!capa.activo && capa.timer) clearTimeout(capa.timer);
+  });
+  if (sonidosAmb.pajaros && sonidosAmb.pajaros.activo) programarPajaros();
+  if (sonidosAmb.fuego && sonidosAmb.fuego.activo) programarFuego();
 }
 
 function animarSonidoFase(f) {
@@ -1121,7 +1245,7 @@ function iniciarAmbiente() {
   crearAmbiente();
   if (!audioCtx || !ambienteGain) return;
   if (audioCtx.state === "suspended") audioCtx.resume();
-  aplicarPresetAmbiente();
+  aplicarSonidosAmbiente();
   const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
   ambienteGain.gain.cancelScheduledValues(t);
@@ -1905,7 +2029,7 @@ function guardarPreferencias() {
       conteoCadencia: $("select-conteo-cadencia").value,
       checkins: $("select-checkins").value,
       rutaHablada: $("select-ruta-hablada").value,
-      ambientePreset: $("select-ambiente").value,
+      sonidos: sonidosElegidos(),
       volVoz: $("vol-voz").value,
       volAmb: $("vol-ambiente").value,
       volTonos: $("vol-tonos").value,
@@ -1934,7 +2058,11 @@ function cargarPreferencias() {
   if (p.checkins) $("select-checkins").value = p.checkins;
   else if (p.frases === true) $("select-checkins").value = "on";
   if (p.rutaHablada) $("select-ruta-hablada").value = p.rutaHablada;
-  if (p.ambientePreset) $("select-ambiente").value = p.ambientePreset;
+  if (Array.isArray(p.sonidos)) marcarSonidos(p.sonidos);
+  else if (p.ambientePreset) {
+    const mapa = { lluvia: ["lluvia"], viento: ["viento"], drone: ["drone"], silencio: [] };
+    if (mapa[p.ambientePreset]) marcarSonidos(mapa[p.ambientePreset]);
+  }
   if (p.volVoz) $("vol-voz").value = p.volVoz;
   if (p.volAmb) $("vol-ambiente").value = p.volAmb;
   if (p.volTonos) $("vol-tonos").value = p.volTonos;
@@ -2035,14 +2163,13 @@ function init() {
   $("btn-probar-voz").addEventListener("click", probarVoz);
 
   ["select-voz", "select-guia", "select-intro", "select-retencion", "select-conteo-direccion",
-    "select-conteo-cadencia", "select-checkins", "select-ruta-hablada", "select-ambiente",
+    "select-conteo-cadencia", "select-checkins", "select-ruta-hablada",
     "vol-voz", "vol-ambiente", "vol-tonos", "check-ambiente", "check-nariz", "check-ojos"].forEach(function (id) {
     $(id).addEventListener("change", function () {
       if (id === "select-guia") {
         if ($("select-guia").value === "guiado" && $("select-intro").value === "directo") $("select-intro").value = "breve";
         if (($("select-guia").value === "esencial" || $("select-guia").value === "esencial_conteo") && $("select-intro").value === "breve") $("select-intro").value = "directo";
       }
-      if (id === "select-ambiente") aplicarPresetAmbiente();
       if (id === "vol-voz" && vozBus) vozBus.gain.setTargetAtTime(volumenVoz(), audioCtx.currentTime, 0.05);
       if (id === "vol-tonos" && chimeGain) chimeGain.gain.setTargetAtTime(volumenTonos() * 0.63, audioCtx.currentTime, 0.05);
       if (id === "check-ambiente") {
@@ -2054,6 +2181,13 @@ function init() {
         const f = fasesDe(estado.practica, estado.varianteIdx)[estado.faseIdx];
         if (f) $("fase-detalle").textContent = textoFase(f);
       }
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-sonido]"), function (input) {
+    input.addEventListener("change", function () {
+      aplicarSonidosAmbiente();
+      guardarPreferencias();
     });
   });
 

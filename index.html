@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -233,14 +233,16 @@
               </div>
 
               <div class="audio-fila">
-                <label class="campo-inline" for="select-ambiente">Ambiente</label>
+                <span class="campo-inline" id="etiqueta-sonidos">Sonidos de fondo</span>
                 <div class="audio-controles">
-                  <select id="select-ambiente" aria-label="Sonido ambiente">
-                    <option value="lluvia" selected>Lluvia suave</option>
-                    <option value="viento">Viento</option>
-                    <option value="drone">Drone grave</option>
-                    <option value="silencio">Silencio</option>
-                  </select>
+                  <div class="sonidos-chips" role="group" aria-labelledby="etiqueta-sonidos">
+                    <label class="sonido-chip"><input type="checkbox" data-sonido="mar"><span>Mar</span></label>
+                    <label class="sonido-chip"><input type="checkbox" data-sonido="pajaros"><span>Pájaros</span></label>
+                    <label class="sonido-chip"><input type="checkbox" data-sonido="lluvia" checked><span>Lluvia</span></label>
+                    <label class="sonido-chip"><input type="checkbox" data-sonido="viento"><span>Viento</span></label>
+                    <label class="sonido-chip"><input type="checkbox" data-sonido="fuego"><span>Fuego</span></label>
+                    <label class="sonido-chip"><input type="checkbox" data-sonido="drone"><span>Drone</span></label>
+                  </div>
                   <label class="vol-inline">Vol <input type="range" id="vol-ambiente" min="0" max="100" value="50" aria-label="Volumen del ambiente"></label>
                 </div>
               </div>
@@ -439,6 +441,6 @@
       });
     }
   </script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
