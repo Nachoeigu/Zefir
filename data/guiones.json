@@ -12,19 +12,23 @@
       "servicio": "es-AR-ElenaNeural",
       "rate_cue": "-6%",
       "rate": "-12%",
-      "pitch": "+0Hz"
+      "pitch": "+0Hz",
+      "cartesia": "c3692dc1-cf56-4d99-b0d8-5558e8172d84",
+      "nombre": "Micaela"
     },
     "tomas": {
       "servicio": "es-AR-TomasNeural",
       "rate_cue": "-6%",
       "rate": "-12%",
-      "pitch": "+0Hz"
+      "pitch": "+0Hz",
+      "cartesia": "06cce9d4-865f-4ebc-ae1d-c72b0ab7f646",
+      "nombre": "Felipe"
     }
   },
   "comun": {
     "elena": {
       "empezamos": "Empezamos.",
-      "muestra": "Hola, soy Elena. Inhalá suave por la nariz, exhalá lento y sin forzar.",
+      "muestra": "Hola, soy Micaela. Inhalá suave por la nariz, exhalá lento y sin forzar.",
       "ultimos": "Unas respiraciones más.",
       "cierre": "Listo. Respirá normal y notá cómo estás ahora.",
       "numeros": {
@@ -105,7 +109,7 @@
     },
     "tomas": {
       "empezamos": "Empezamos.",
-      "muestra": "Hola, soy Tomás. Inhalá suave por la nariz, exhalá lento y sin forzar.",
+      "muestra": "Hola, soy Felipe. Inhalá suave por la nariz, exhalá lento y sin forzar.",
       "ultimos": "Unas respiraciones más y terminamos.",
       "cierre": "Terminamos. Respirá normal y fijate cómo estás ahora.",
       "numeros": {
@@ -188,17 +192,17 @@
   "practicas": {
     "suspiro": {
       "elena": {
-        "intro": "Este es el suspiro de alivio. Inhalás por la nariz, sumás un sorbito más de aire, y soltás todo despacio, con una exhalación larga. Es lo que el cuerpo hace solo cuando se alivia. Sentate o acostate cómodo, con los hombros sueltos. No retengas el aire: si algo te marea, respirá normal.",
+        "intro": "Este es el suspiro de alivio. Inhalá por la nariz. Sin soltar el aire, hacé un segundo sorbito corto por la nariz, como si olieras algo. Después exhalá largo y despacio, aflojando los hombros. Es lo que el cuerpo hace solo cuando se alivia. Sentate o acostate cómodo. No retengas el aire: si algo te marea, respirá normal.",
         "fases": {
           "inhala": {
             "completo": [
-              "Inhalá y sumá más.",
-              "Sumá un poco más.",
-              "Dos sorbos de aire."
+              "Inhalá por la nariz.",
+              "Inhalá, suave.",
+              "Aire por la nariz."
             ],
             "breve": [
               "Inhalá.",
-              "Y un poco más."
+              "Suave."
             ]
           },
           "exhala": {
@@ -224,7 +228,7 @@
         "cierre": "Listo. Respirá como siempre y notá cómo quedó tu cuerpo, comparado con el principio."
       },
       "tomas": {
-        "intro": "Suspiro de alivio. Hacés dos inhalaciones seguidas por la nariz, la segunda cortita, y una exhalación larga. Esa exhalación larga ayuda al cuerpo a bajar de marcha. Sentado o acostado, hombros sueltos. Sin retener el aire: si algo te marea, respirá normal.",
+        "intro": "Suspiro de alivio. Inhalá por la nariz. Sin soltar el aire, hacé una segunda inhalación cortita por la nariz. Después exhalá largo por la boca. Esa exhalación larga ayuda al cuerpo a bajar de marcha. Sentado o acostado, hombros sueltos. Sin retener el aire: si algo te marea, respirá normal.",
         "fases": {
           "inhala": {
             "completo": [

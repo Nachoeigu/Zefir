@@ -57,12 +57,12 @@ const PRACTICAS = [
     tipo: "guiada", pausa: false, nivel: "suave", nasalPorDefecto: false,
     fases: [
       p("Inhalá", 2, 0.8, "inhala", "Inhalá por la nariz, sin llenarte de más"),
-      p("Un poco más", 1, 0.92, "un_poco_mas", "Sumá un sorbito sin soltar el aire", { cue: null }),
+      p("Segundo sorbito", 1, 0.92, "un_poco_mas", "Otra inhalación corta por la nariz, sin soltar el aire", { cue: null }),
       p("Exhalá", 6, 0.5, "exhala", "Exhalá largo por la boca, aflojando los hombros")
     ],
     pasos: [
       "Inhalá suave por la nariz.",
-      "Sin soltar todo el aire, sumá un sorbito corto más.",
+      "Sin soltar el aire, hacé un segundo sorbito corto por la nariz.",
       "Exhalá largo por la boca y aflojá los hombros.",
       "Repetí tres o cuatro veces, sin forzar."
     ],
@@ -380,7 +380,7 @@ const estado = {
 
 /* ============================ Audio ============================ */
 const AUDIO_DIR = "assets/audio/voices/";
-const GUIONES_URL = "data/guiones.json?v=18";
+const GUIONES_URL = "data/guiones.json?v=21";
 const ULTIMOS_SEG = 25;            // la voz avisa "ya casi" cuando faltan ~25 s
 const PRELUDIO_MAX_MS = 90000;     // tope de seguridad: si un audio se traba, la práctica arranca igual
 let GUIONES = null;                // guiones de voz (data/guiones.json)
@@ -516,7 +516,7 @@ function cargarGuiones() {
 }
 
 function vozActiva() { return $("check-voz").checked && !$("check-tonos").checked; }
-function nombreVoz() { return $("select-voz").value === "tomas" ? "Tomás" : "Elena"; }
+function nombreVoz() { return $("select-voz").value === "tomas" ? "Felipe" : "Micaela"; }
 function volumenVoz() { return (parseFloat($("vol-voz").value) || 0) / 100; }
 
 function claveGuion(practica, varianteIdx) {
@@ -534,7 +534,7 @@ function guionActual() {
   return sc ? { clave: clave, voz: voz, sc: sc } : null;
 }
 
-function urlClip(voz, carpeta, archivo) { return AUDIO_DIR + voz + "/" + carpeta + "/" + archivo; }
+function urlClip(voz, carpeta, archivo) { return AUDIO_DIR + voz + "/" + carpeta + "/" + archivo + "?v=21"; }
 
 function poolDe(g, cue) {
   if (g.sc.fases && g.sc.fases[cue]) return { carpeta: g.clave, pool: g.sc.fases[cue] };
@@ -760,14 +760,14 @@ function reproducirFase(f) {
 /* ---- Conteo hablado, sincronizado con el contador de pantalla ----
    La voz dice lo mismo que muestra el círculo, al mismo ritmo. Cada fase arma una línea de tiempo
    medida desde que EMPIEZA la fase (no desde que termina una frase):
-     t = 0           la palabra ("Inhalá") y enseguida el total ("cinco")
+     t = 0           la palabra ("Inhalá")
      t = T - n       el número n, justo cuando el contador de pantalla cambia a n
+   El total de la fase queda en el contador de pantalla; no se dice para no pisar el primer número.
    Un número nunca corta a lo que está sonando: si el audio sigue ocupado espera unas décimas;
    si llega demasiado tarde se omite, porque decirlo a destiempo sería peor que callarlo. */
 const CONTEO_MIN_SEG = 3;            // fases de menos de 3 s no se cuentan
-const CONTEO_ADELANTO_MS = 120;      // el audio tarda en arrancar: se lo pide un poco antes del segundo exacto
+const CONTEO_ADELANTO_MS = 60;       // el audio tarda en arrancar: se lo pide un poco antes del segundo exacto
 const CONTEO_TOLERANCIA_MS = 600;    // un número que llega más tarde que esto se descarta
-const CONTEO_PALABRA_LARGA_S = 0.85; // si la palabra dura más (p. ej. "Inhalá, izquierda"), no se le pega el total
 
 function conteoActivo() {
   if (!vozActiva()) return false;
@@ -786,7 +786,7 @@ function iniciarConteo(f, cue, g) {
   if (!palabras[cue] || f.seg < CONTEO_MIN_SEG || cue.indexOf("hito_") === 0) return false;
   const T = f.seg;
   const entero = Math.floor(T) === T;
-  const eventos = [{ t: 0, palabra: true, n: entero && T <= 10 ? T : null }];
+  const eventos = [{ t: 0, palabra: true }];
   for (let n = Math.min(Math.floor(T), 10); n >= 1; n--) {
     if (entero && n === T) continue;                            // el total ya sale pegado a la palabra
     eventos.push({ t: T - n, n: n });
@@ -799,15 +799,7 @@ function iniciarConteo(f, cue, g) {
 function decirEventoConteo(c, e) {
   const num = function (n) { return urlClip(c.voz, "comun", "n_" + n + ".mp3"); };
   if (!e.palabra) { hablar(num(e.n), { prio: 1 }); return; }
-  hablar(urlClip(c.voz, "comun", "w_" + c.cue + ".mp3"), {
-    prio: 1,
-    onend: function () {
-      if (!e.n || estado.conteo !== c) return;
-      const dur = vozEl && isFinite(vozEl.duration) ? vozEl.duration : 0;
-      if (dur > CONTEO_PALABRA_LARGA_S) return;                 // palabra larga: el total no entra en el primer segundo
-      hablar(num(e.n), { prio: 1 });
-    }
-  });
+  hablar(urlClip(c.voz, "comun", "w_" + c.cue + ".mp3"), { prio: 1 });
 }
 
 function conteoTick() {

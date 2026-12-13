@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Genera los clips de voz de Zefir a partir de data/guiones.json (edge-tts).
 
-Los mp3 quedan en assets/audio/voices/<voz>/<practica>/ y GitHub Pages los sirve
-sin backend. Cada clip se recorta (silencio al principio y al final) si hay
-ffmpeg, y se mide su duración real contra el tiempo que dura la fase donde suena.
+Los mp3 quedan en assets/audio/voices_edge/<voz>/<practica>/ (alternativa a la
+voz Cartesia que usa la app). Cada clip se recorta (silencio al principio y al
+final) si hay ffmpeg, y se mide su duración real contra el tiempo de su fase.
 
 Uso (desde cualquier carpeta):
     .venv/bin/python scripts/generate_voice_clips.py                    # todo lo que falte
@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-SALIDA = RAIZ / "assets" / "audio" / "voices"
+SALIDA = RAIZ / "assets" / "audio" / "voices_edge"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validar_guiones as vg  # noqa: E402
 
