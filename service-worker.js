@@ -1,4 +1,4 @@
-const CACHE_NAME = "zefir-v24";
+const CACHE_NAME = "zefir-v25";
 
 // Las voces (assets/audio/voices/...) ya no se precachean todas (son cientos de clips):
 // se guardan la primera vez que se usan y quedan disponibles sin conexión.
@@ -6,7 +6,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=17",
-  "./app.js?v=24",
+  "./app.js?v=25",
   "./manifest.json",
   "./data/guiones.json?v=23"
 ];

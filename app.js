@@ -2044,18 +2044,18 @@ function cargarPreferencias() {
   if (!p) return;
   if (p.voz) $("select-voz").value = p.voz;
   if (p.modo) $("select-guia").value = p.modo;
-  if (p.guia) {
+  else if (p.guia) {
     const mapa = { minima: "esencial", equilibrada: "guiado", acompanada: "guiado" };
     if (mapa[p.guia]) $("select-guia").value = mapa[p.guia];
   }
-  if (p.tonos === true) $("select-guia").value = "tonos";
+  if (!p.modo && p.tonos === true) $("select-guia").value = "tonos";
   if (p.intro) $("select-intro").value = p.intro;
   else $("select-intro").value = $("select-guia").value === "guiado" ? "breve" : "directo";
   if (p.retencion) $("select-retencion").value = p.retencion;
   if (p.conteoDireccion) $("select-conteo-direccion").value = p.conteoDireccion;
   else if (p.contar === false) $("select-conteo-direccion").value = "apagado";
   if (p.conteoCadencia) $("select-conteo-cadencia").value = p.conteoCadencia;
-  if (p.checkins) $("select-checkins").value = p.checkins;
+  if (typeof p.checkins === "string") $("select-checkins").value = p.checkins;
   else if (p.frases === true) $("select-checkins").value = "on";
   if (p.rutaHablada) $("select-ruta-hablada").value = p.rutaHablada;
   if (Array.isArray(p.sonidos)) marcarSonidos(p.sonidos);
