@@ -1266,7 +1266,7 @@ function iniciarAmbiente() {
   const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
   ambienteGain.gain.cancelScheduledValues(t);
-  ambienteGain.gain.setTargetAtTime(vol * 0.5, t, 0.8);
+  ambienteGain.gain.setTargetAtTime(vol * 0.3, t, 0.8);
 }
 
 function detenerAmbiente() {
@@ -1280,7 +1280,7 @@ function atenuarAmbiente(activo) {
   if (!audioCtx || !ambienteGain) return;
   const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
-  ambienteGain.gain.setTargetAtTime(activo ? vol * 0.2 : vol * 0.5, t, 0.25);
+  ambienteGain.gain.setTargetAtTime(activo ? vol * 0.12 : vol * 0.3, t, 0.25);
 }
 
 /* ============================ Biblioteca ============================ */
