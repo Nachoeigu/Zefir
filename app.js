@@ -756,7 +756,7 @@ function sonarCampana(clave) {
   const base = mapa[clave] || 349.23;
   const t = audioCtx.currentTime;
   const dur = clave === "fin" ? 2.4 : clave === "exhala" ? 1.6 : 1.1;
-  [[base, 0.07], [base * 2, 0.02]].forEach(function (def) {
+  [[base, 0.2], [base * 2, 0.055]].forEach(function (def) {
     const osc = audioCtx.createOscillator();
     osc.type = "sine";
     osc.frequency.value = def[0];
@@ -790,6 +790,9 @@ function volumenVoz() { return (parseFloat($("vol-voz").value) || 0) / 100; }
 function volumenTonos() { return (parseFloat($("vol-tonos").value) || 75) / 100; }
 
 const VOLUMENES = { voz: "vol-voz", ambiente: "vol-ambiente", tonos: "vol-tonos" };
+// El fondo suena por debajo de la voz: 50 % es el punto medio audible y 100 % no satura.
+const ESCALA_AMBIENTE = 0.12;
+const DUCK_AMBIENTE = 0.4;
 function pintarVolumen(clave, valor) {
   const n = Math.max(0, Math.min(100, Math.round(parseFloat(valor) || 0)));
   [$(VOLUMENES[clave]), $("vol-" + clave + "-sesion")].forEach(function (el) {
@@ -801,7 +804,7 @@ function pintarVolumen(clave, valor) {
   if (!audioCtx) return;
   const t = audioCtx.currentTime;
   if (clave === "voz" && vozBus) vozBus.gain.setTargetAtTime(n / 100, t, 0.05);
-  if (clave === "ambiente" && ambienteGain) ambienteGain.gain.setTargetAtTime((n / 100) * 0.3, t, 0.1);
+  if (clave === "ambiente" && ambienteGain) ambienteGain.gain.setTargetAtTime((n / 100) * ESCALA_AMBIENTE, t, 0.1);
   if (clave === "tonos" && chimeGain) chimeGain.gain.setTargetAtTime((n / 100) * 0.63, t, 0.05);
 }
 function aplicarVolumen(clave, valor) {
@@ -1102,7 +1105,12 @@ function elegirIndice(cue, tipo, n) {
 
 /* Indicación de cada fase (o campana si estás en "tonos suaves") */
 function reproducirFase(f) {
-  const campana = function () { if (f.audio) { crearAmbiente(); sonarCampana(f.audio); } };
+  const campana = function () {
+    const clave = f.audio || (/exhal|zumb/i.test(f.etiqueta) ? "exhala"
+      : /sosten|pausa/i.test(f.etiqueta) ? "sostene"
+      : /inhal/i.test(f.etiqueta) ? "inhala" : "normal");
+    sonarCampana(clave);
+  };
   if (esTonos()) { campana(); return; }
   if (!vozActiva()) return;
   const g = guionActual();
@@ -1219,7 +1227,7 @@ function iniciarAmbiente() {
   const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
   ambienteGain.gain.cancelScheduledValues(t);
-  ambienteGain.gain.setTargetAtTime(vol * 0.3, t, 0.8);
+  ambienteGain.gain.setTargetAtTime(vol * ESCALA_AMBIENTE, t, 0.8);
 }
 
 function detenerAmbiente() {
@@ -1233,7 +1241,7 @@ function atenuarAmbiente(activo) {
   if (!audioCtx || !ambienteGain) return;
   const vol = (parseFloat($("vol-ambiente").value) || 0) / 100;
   const t = audioCtx.currentTime;
-  ambienteGain.gain.setTargetAtTime(activo ? vol * 0.12 : vol * 0.3, t, 0.25);
+  ambienteGain.gain.setTargetAtTime(activo ? vol * ESCALA_AMBIENTE * DUCK_AMBIENTE : vol * ESCALA_AMBIENTE, t, 0.25);
 }
 
 /* ============================ Biblioteca ============================ */
