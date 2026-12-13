@@ -132,7 +132,10 @@ p { margin: 0 0 14px; }
 .hero-stats strong { font-family: var(--serif); font-size: 1.18rem; font-weight: 600; }
 .hero-stats span { font-size: 0.78rem; color: var(--tinta-suave); }
 
-.hero-visual { position: relative; height: clamp(280px, 46vh, 430px); min-height: 260px; display: grid; place-items: center; }
+.hero-visual {
+  position: relative; width: min(100%, clamp(280px, 46vh, 430px)); height: auto; aspect-ratio: 1;
+  display: grid; place-items: center; justify-self: center;
+}
 .halo { position: absolute; border-radius: 50%; filter: blur(8px); opacity: 0.8; }
 .halo-a { width: 82%; height: 82%; background: radial-gradient(circle, rgba(233, 195, 156, 0.55), transparent 66%); animation: flotar 12s ease-in-out infinite; }
 .halo-b { width: 66%; height: 66%; background: radial-gradient(circle, rgba(127, 160, 141, 0.4), transparent 68%); animation: flotar 12s ease-in-out infinite reverse; }
@@ -505,7 +508,7 @@ body.ojos-cerrados.revelar .sesion-nota { filter: brightness(1); }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .hero-inner { grid-template-columns: 1fr 0.9fr; gap: 22px; }
-  .hero-visual { height: clamp(250px, 40vh, 360px); }
+  .hero-visual { width: min(100%, clamp(250px, 40vh, 360px)); height: auto; }
   .pilares-grid { grid-template-columns: repeat(2, 1fr); }
   .tarjeta-tecnica { flex-basis: clamp(240px, 44%, 320px); }
 }
@@ -564,7 +567,7 @@ body.ojos-cerrados.revelar .sesion-nota { filter: brightness(1); }
   .hero-copy h1 { margin-bottom: 12px; }
   .lede { margin-bottom: 16px; font-size: 1rem; }
   .hero-stats { margin-top: 18px; }
-  .hero-visual { height: clamp(250px, 44vh, 350px); }
+  .hero-visual { width: min(100%, clamp(250px, 44vh, 350px)); height: auto; }
   .biblioteca, .pilares, .entrenador, .seguridad { padding-top: 54px; }
 }
 
