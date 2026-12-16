@@ -796,7 +796,7 @@ const DUCK_AMBIENTE = 0.4;
 function pintarVolumen(clave, valor) {
   const n = Math.max(0, Math.min(100, Math.round(parseFloat(valor) || 0)));
   [$(VOLUMENES[clave]), $("vol-" + clave + "-sesion")].forEach(function (el) {
-    if (el) el.value = n;
+    if (el) { el.value = n; el.setAttribute("value", n); }
   });
   Array.prototype.forEach.call(document.querySelectorAll('output[data-vol="' + clave + '"]'), function (salida) {
     salida.textContent = n;
@@ -845,6 +845,7 @@ function renderGuiaPills() {
 function panelVolumenAbierto(abierto) {
   const panel = $("panel-volumen");
   if (!panel) return;
+  if (abierto) sincronizarVolumenes();
   panel.classList.toggle("abierto", abierto);
   $("btn-volumen").setAttribute("aria-expanded", abierto ? "true" : "false");
   $("panel-volumen-cuerpo").setAttribute("aria-hidden", abierto ? "false" : "true");
@@ -897,7 +898,16 @@ function poolPalabras(palabras, clave) {
   return Array.isArray(v) ? v : (v ? [v] : []);
 }
 
-function palabrasDeAccion(g, f, cue) {
+// Con conteo, la acción tiene que ser una palabra corta para que el primer número entre en el primer segundo.
+const PALABRAS_CORTAS_CONTEQ = {
+  inhala_nariz: "inhala", inhala_boca: "inhala",
+  exhala_nariz: "exhala", exhala_boca: "exhala",
+  inhala_izq: "inhala", inhala_der: "inhala",
+  exhala_izq: "exhala", exhala_der: "exhala",
+  hito_sube: "inhala", hito_baja: "inhala", hito_tope: "inhala"
+};
+
+function palabrasDeAccion(g, f, cue, corta) {
   const palabras = (GUIONES.comun[g.voz] || {}).palabras || {};
   if (cue === "sostene") {
     const lista = [];
@@ -906,12 +916,17 @@ function palabrasDeAccion(g, f, cue) {
     });
     return lista;
   }
-  const clave = clavePalabra(f, cue);
-  return poolPalabras(palabras, clave).map(function (_, i) { return { clave: clave, idx: i }; });
+  let clave = clavePalabra(f, cue);
+  if (corta && PALABRAS_CORTAS_CONTEQ[clave] && poolPalabras(palabras, PALABRAS_CORTAS_CONTEQ[clave]).length) {
+    clave = PALABRAS_CORTAS_CONTEQ[clave];
+  }
+  let lista = poolPalabras(palabras, clave);
+  if (corta && clave === "zumba") lista = lista.slice(0, 1);
+  return lista.map(function (_, i) { return { clave: clave, idx: i }; });
 }
 
-function elegirPalabraDeAccion(g, f, cue) {
-  const lista = palabrasDeAccion(g, f, cue);
+function elegirPalabraDeAccion(g, f, cue, corta) {
+  const lista = palabrasDeAccion(g, f, cue, corta);
   if (!lista.length) return null;
   return lista[elegirPalabra("accion_" + cue, lista.length)];
 }
@@ -1140,11 +1155,12 @@ function reproducirFase(f) {
 }
 
 /* ---- Conteo hablado, sincronizado con el reloj de pantalla ----
-   La acción suena en t = 0. El primer número cae en t = 2 s y coincide con el
-   valor que muestra el círculo. No se dice el total de la fase.
+   La acción suena en t = 0 y el primer número es el total de la fase (p. ej. 8),
+   dicho apenas termina la acción; después sigue segundo a segundo hasta 1, en el
+   mismo momento en que el círculo cambia de número.
    Si el último número no termina con 300 ms de aire antes del cambio de fase, se omite. */
 const CONTEO_ADELANTO_MS = 60;
-const CONTEO_TOLERANCIA_MS = 500;
+const CONTEO_TOLERANCIA_MS = 600;
 const CONTEO_MARGEN_FIN = 0.3;
 const CONTEO_DUR_NUM = 0.55;
 
@@ -1162,14 +1178,15 @@ function vozOcupada() {
 function iniciarConteo(f, cue, g) {
   estado.conteo = null;
   if (!conteoActivo() || g.sc.sin_conteo || f.contar === false) return false;
-  const palabra = elegirPalabraDeAccion(g, f, cue);
+  const palabra = elegirPalabraDeAccion(g, f, cue, true);
   if (!palabra) return false;
   const T = f.seg;
   if (T < 3) return false;
+  const total = Math.min(10, Math.floor(T));
   const eventos = [{ t: 0, palabra: true }];
-  const primero = Math.ceil(T - 1);
-  for (let n = primero; n >= 1; n--) {
-    const t = 1 + (primero - n);
+  for (let n = total; n >= 1; n--) {
+    let t = T - n;
+    if (n === total && t < 0.5) t = 0.5;                   // el total sale cuando termina la acción
     if (t + CONTEO_DUR_NUM + CONTEO_MARGEN_FIN > T) continue;
     eventos.push({ t: t, n: n });
   }

@@ -449,12 +449,17 @@ body.en-sesion { overflow: hidden; }
 .panel-volumen-tab:focus-visible { outline: 2px solid var(--salvia); outline-offset: 2px; }
 .panel-volumen-cuerpo {
   position: absolute; z-index: 1; right: 100%; top: 50%; width: min(252px, 76vw);
-  transform: translate(100%, -50%); padding: 18px 20px;
+  transform: translate(120%, -50%); padding: 18px 20px;
+  visibility: hidden; pointer-events: none;
   background: rgba(16, 36, 31, 0.95); border: 1px solid rgba(253, 248, 238, 0.16); border-right: 0;
   border-radius: 18px 0 0 18px; box-shadow: -18px 0 50px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(12px); transition: transform 0.3s cubic-bezier(0.33, 0, 0.2, 1);
+  backdrop-filter: blur(12px);
+  transition: transform 0.3s cubic-bezier(0.33, 0, 0.2, 1), visibility 0s linear 0.3s;
 }
-.panel-volumen.abierto .panel-volumen-cuerpo { transform: translate(0, -50%); }
+.panel-volumen.abierto .panel-volumen-cuerpo {
+  transform: translate(0, -50%); visibility: visible; pointer-events: auto;
+  transition: transform 0.3s cubic-bezier(0.33, 0, 0.2, 1), visibility 0s;
+}
 .panel-volumen-titulo {
   margin: 0 0 16px; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--durazno);
